@@ -251,31 +251,34 @@ panel('x31',70,45,sc,0,57,-21.9);
  box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),b);panel('x30',70,40,b,0,0,.02);
  box(14,1.6,6,-24,.8,0,WOOD2,g);box(14,1.6,6,24,.8,0,WOOD2,g)}
 /* 左側工具櫃（3-2／3-4） */
-{const g=new THREE.Group();g.position.set(-47.5,58,-17);sc.add(g);
- box(19,39,1,0,0,-4,WOOD,g);box(1,39,9,-9,0,0,WOOD,g);box(1,39,9,9,0,0,WOOD,g);box(19,1,9,0,19,0,WOOD,g);box(19,1,9,0,-19,0,WOOD,g);
- panel('tools',17,37,g,0,0,-3.4,0,'toolph');
- [-9.5,0,9.5].forEach(y=>box(17,.6,8,0,y,0,WOOD2,g));
- const dr=new THREE.Group();dr.position.set(-9.5,0,4.5);dr.rotation.y=-2.1;g.add(dr);box(19,39,1,9.5,0,0,WOOD2,dr)}
+/* 依現場照片：寬約 22、高與上蓋同高（約 47），貼在上蓋左側，底在箱頂高度 */
+{const g=new THREE.Group();g.position.set(-48.6,55,-17.5);sc.add(g);
+ box(22,47,1,0,0,-4,WOOD,g);box(1,47,9,-10.5,0,0,WOOD,g);box(1,47,9,10.5,0,0,WOOD,g);box(22,1,9,0,23,0,WOOD,g);box(22,1,9,0,-23,0,WOOD,g);
+ panel('tools',20,45,g,0,0,-3.4,0,'toolph');
+ [8.5,-6.2].forEach(y=>box(20,.6,8,0,y,0,WOOD2,g));
+ const dr=new THREE.Group();dr.position.set(-11,0,4.5);dr.rotation.y=-2.6;g.add(dr);box(22,47,1,11,0,0,WOOD2,dr)}
 /* 右側：壓克力小盒＋捲片機 */
-box(22,7,30,49,21,4);
-{const a=box(21,.4,29,49,24.7,4,ACR);a.castShadow=false;a.raycast=()=>{}}
-box(46,1.5,12,62,26.75,-17);box(3,8,3,45,22,-17,WOOD2);box(3,8,3,80,22,-17,WOOD2);
+/* 依現場照片：右側壓克力盒寬約 38、高約 7.5，頂面與箱頂齊平；捲片機木條在盒子後方，與上蓋底同高 */
+box(38,1,26,56,19.75,4);box(38,7.5,1,56,23,-8.5);box(38,7.5,1,56,23,16.5);box(1,7.5,26,74.5,23,4);box(1,7.5,26,37.5,23,4);
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(36,24),new THREE.MeshStandardMaterial({map:tex('tray.jpg'),roughness:.8}));f.rotation.x=-Math.PI/2;f.position.set(56,20.3,4);f.receiveShadow=true;sc.add(f)}
+{const a=box(37,.4,25,56,26.9,4,ACR);a.castShadow=false;a.raycast=()=>{}}
+box(50,1.5,12,64,31.9,-17);box(3,12,3,41,25.2,-17,WOOD2);box(3,12,3,86,25.2,-17,WOOD2);
 const REEL=new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:.5});
-function reel(x){const g=new THREE.Group();g.position.set(x,45,-18.5);sc.add(g);
+function reel(x){const g=new THREE.Group();g.position.set(x,55,-18.5);sc.add(g);
  const sh=new THREE.Shape();sh.absarc(0,0,9,0,Math.PI*2,false);
  [[0,0,1.4],...[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3)*5,Math.sin(i*Math.PI/3)*5,2.1])].forEach(([hx,hy,r])=>{const h=new THREE.Path();h.absarc(hx,hy,r,0,Math.PI*2,true);sh.holes.push(h)});
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false,curveSegments:32}),REEL);m.position.z=-.6;m.castShadow=true;g.add(m);
  const ax=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,6,12),new THREE.MeshStandardMaterial({color:0x777777,metalness:.6}));ax.rotation.x=Math.PI/2;ax.position.z=-2.5;g.add(ax);
- box(1.2,19,1.2,0,-9,-3,WOOD2,g);
+ box(1.2,22.4,1.2,0,-11.2,-3,WOOD2,g);
  const hd=box(11,1.6,1.6,-3,1.5,1.4,WOOD2,g);hd.rotation.z=.35;return g}
-reel(50);reel(74);
+reel(55);reel(80);
 /* 梯形立牌兩面（各放在一個捲輪下） */
-function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,32.9,-13);m.userData.id='tz';sc.add(m);PICK.push(m);
+function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,38.1,-13);m.userData.id='tz';sc.add(m);PICK.push(m);
  if(lab){const s=label('3-1 附件');s.scale.set(.6,.6,1);s.position.set(-6.5,7.7,.08);m.add(s)}
  const bk=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshStandardMaterial({color:0xe9dcc3,side:THREE.BackSide}));m.add(bk)}
-trap('tz1.png',50,true);trap('tz2.png',74,false);
+trap('tz1.png',55,true);trap('tz2.png',80,false);
 /* 膠卷條：兩捲輪上緣之間 */
-{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(24,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(62,54,-18.5);m.userData.id='strip';sc.add(m);PICK.push(m);
+{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(24,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(67.5,64,-18.5);m.userData.id='strip';sc.add(m);PICK.push(m);
  const s=label('3-1 膠卷條');s.scale.set(.6,.6,1);s.position.set(-12,4.4,.08);m.add(s)}
 
 /* 狀態 */
@@ -337,5 +340,4 @@ requestAnimationFrame(tick);
 })();
 }
 </script>
-
 </body></html>
