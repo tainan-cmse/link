@@ -289,11 +289,12 @@ const knob=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,2,20),new THREE.Mes
 {const m=panel('p2x',25,22.7,sc,-22,50.1,11.2);m.rotation.x=-Math.PI/2;}
 
 /* 2-0 */
-const sg=new THREE.Group();sg.position.set(0,100,-8);sc.add(sg);
-const bd=new THREE.Group();bd.position.y=21;bd.rotation.x=-.1;sg.add(bd);
+/* 依現場照片：2-0 固定在上櫃背板後方，下緣約 5 cm 藏在櫃頂後面 */
+const sg=new THREE.Group();sg.position.set(0,95,-23.2);sc.add(sg);
+const bd=new THREE.Group();bd.position.y=20;sg.add(bd);
 box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),bd);
-panel('p20',70,40,bd,0,0,.02);
-box(16,1.6,9,-24,.8,0);box(16,1.6,9,24,.8,0);
+{const m=panel('p20',70,40,bd,0,0,.02);m.children[0].position.z=3}
+box(10,8,1.2,-24,3,-.9,WOOD2,sg);box(10,8,1.2,24,3,-.9,WOOD2,sg);
 sc.add(HL);
 
 /* states */
@@ -360,5 +361,4 @@ requestAnimationFrame(tick);
 })();
 }
 </script>
-
 </body></html>
