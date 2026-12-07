@@ -189,7 +189,7 @@ rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.outputEncoding=THREE.sRGBEncod
 const sc=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,1,1,3000);
 const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=30;ctl.maxDistance=480;ctl.maxPolarAngle=Math.PI*.52;
-const HOME={p:new THREE.Vector3(140,140,310),t:new THREE.Vector3(5,50,8)};
+const HOME={p:new THREE.Vector3(140,130,300),t:new THREE.Vector3(5,42,8)};
 cam.position.copy(HOME.p);ctl.target.copy(HOME.t);
 sc.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a66,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(80,220,160);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -226,8 +226,8 @@ function panel(id,w,h,parent,x,y,z,ry,file,lab){
  return m}
 function flat(id,w,h,parent,x,y,z,rz,file,lab){const m=panel(id,w,h,parent,x,y,z,0,file,lab);m.rotation.x=-Math.PI/2;m.rotation.z=rz||0;return m}
 const HL=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0xd71f1f}));HL.visible=false;sc.add(HL);
-/* 主箱：x −38～38，z −25～25，y 0–32；底層抽屜 y 1–13（4-7） */
-box(76,32,50,0,16,0);
+/* 主箱：x −38～38，z −25～25，y 0–28（依現場照片：上層約 15、抽屜約 13）；底層抽屜 y 1–13（4-7 轉盤） */
+box(76,28,50,0,14,0);
 const drawer=new THREE.Group();sc.add(drawer);
 box(70,1,44,0,1.5,0,WOOD2,drawer);box(1,10,44,-34.5,6,0,WOOD2,drawer);box(1,10,44,34.5,6,0,WOOD2,drawer);box(70,10,1,0,6,-21.5,WOOD2,drawer);
 box(74,12,1.6,0,7,25.8,WOOD,drawer);box(14,2,1.6,0,7,27.4,WOOD2,drawer);
@@ -238,39 +238,40 @@ for(let k=0;k<6;k++){const col=k%3,row=k<3?0:1;
  const m=new THREE.Mesh(new THREE.CircleGeometry(6.7,64),new THREE.MeshBasicMaterial({map:tex('b'+(k+1)+'.png'),transparent:true,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.y=.3;m.userData.id='d47';base.add(m);PICK.push(m);
  if(k===0){const s=label('4-7 轉盤');s.scale.set(.6,.6,1);s.position.set(-6.7,8.3,.08);m.add(s)}}
 /* 4-7 結語板：平放在右前方 */
-flat('x47',49.5,31.5,sc,58,.15,62,-.08);
+flat('x47',49.5,31.5,sc,57,13.4,52,-.06);
 /* 上層：4-4 底紙（淺盤） */
-box(76,.8,50,0,32.4,0,WOOD2);
-const P44=panel('x44',69,42.5,sc,0,32.85,2,0);P44.rotation.x=-Math.PI/2;
+box(76,.8,50,0,28.4,0,WOOD2);
+const P44=panel('x44',69,42.5,sc,0,28.85,2,0);P44.rotation.x=-Math.PI/2;
 /* 檔案館齒輪模型 20.2 × 16.8 × 2.4（底紙框線內） */
-{const g=new THREE.Group();g.position.set(-.4,32.85,2-8.2);sc.add(g);
+{const g=new THREE.Group();g.position.set(-.4,28.85,2-8.2);sc.add(g);
  box(20.2,2.4,16.8,0,1.2,0,new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:.6}),g);
  const dA=flat('dr44',3.6,8,g,-2.3,2.45,-1.2,0,'dr44a');
  flat('dr44',3.6,8,g,2.3,2.45,-1.2,0,'dr44b',false);
  const kn=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,1.6,24),new THREE.MeshStandardMaterial({color:0xc8241c,roughness:.5}));kn.position.set(6,3.2,5.6);g.add(kn);
  flat('kn44',5.5,2.4,g,.4,2.45,5.6,0,'kn44')}
 /* 上蓋＝4-1 掃描框（立起，背面鉸鏈，深 14） */
-const FR=new THREE.Group();FR.position.set(0,33,-32.5);sc.add(FR);
-box(63,58,1.5,0,29,-6.25,WOOD,FR);box(1.5,58,14,-30.75,29,0,WOOD,FR);box(1.5,58,14,30.75,29,0,WOOD,FR);box(63,1.5,14,0,57.25,0,WOOD,FR);box(63,1.5,14,0,.75,0,WOOD,FR);
-box(7,55,1.2,-26.5,29,6.4,WOOD2,FR);box(7,55,1.2,26.5,29,6.4,WOOD2,FR);box(46,3.5,1.2,0,55.25,6.4,WOOD2,FR);box(46,3.5,1.2,0,2.75,6.4,WOOD2,FR);
-const M41=panel('x41',47,48.5,FR,0,29,-5.4);
-const LAY=[1,2,3,4].map(k=>{const m=panel('l41',47,48.5,FR,0,29,-4.6+k*.15,0,'l'+k,k===1?'4-1 圖層':false);m.visible=false;return m});
-{const a=box(47,48.5,.3,0,29,5.6,new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.1,roughness:.05,depthWrite:false}),FR);a.castShadow=false;a.raycast=()=>{}}
-const bar=box(1.6,48.5,1.6,0,29,4.4,new THREE.MeshStandardMaterial({color:0xfff6c8,emissive:0xffe58a,emissiveIntensity:.6}),FR);
-panel('k41L',6,20,FR,-26.5,36,7.05,0,'k41L');
-panel('k41R',6,20,FR,26.5,36,7.05,0,'k41R');
-panel('x42',12,29.5,FR,-31.55,30,0,-Math.PI/2,'x42');
-panel('x43',13.6,30.6,FR,31.55,30,0,Math.PI/2,'x43');
+/* 依現場照片：掃描框寬約 72、高約 48，左右木條各約 12，坐在主箱頂面後緣 */
+const FR=new THREE.Group();FR.position.set(0,28.8,-28);sc.add(FR);
+box(72,48,1.5,0,24,-6.25,WOOD,FR);box(1.5,48,14,-35.25,24,0,WOOD,FR);box(1.5,48,14,35.25,24,0,WOOD,FR);box(72,1.5,14,0,47.25,0,WOOD,FR);box(72,1.5,14,0,.75,0,WOOD,FR);
+box(12,48,1.2,-30,24,6.4,WOOD2,FR);box(12,48,1.2,30,24,6.4,WOOD2,FR);box(48,1,1.2,0,47.5,6.4,WOOD2,FR);box(48,1,1.2,0,.5,6.4,WOOD2,FR);
+const M41=panel('x41',47,47.5,FR,0,24,-5.4);
+const LAY=[1,2,3,4].map(k=>{const m=panel('l41',47,47.5,FR,0,24,-4.6+k*.15,0,'l'+k,k===1?'4-1 圖層':false);m.visible=false;return m});
+{const a=box(47,47.5,.3,0,24,5.6,new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.1,roughness:.05,depthWrite:false}),FR);a.castShadow=false;a.raycast=()=>{}}
+const bar=box(1.6,46,1.6,0,24,4.4,new THREE.MeshStandardMaterial({color:0xfff6c8,emissive:0xffe58a,emissiveIntensity:.6}),FR);
+panel('k41L',6,20,FR,-30,33,7.05,0,'k41L');
+panel('k41R',6,20,FR,30,33,7.05,0,'k41R');
+panel('x42',12,29.5,FR,-36.05,24,0,-Math.PI/2,'x42');
+panel('x43',13.6,30.6,FR,36.05,24,0,Math.PI/2,'x43');
 /* 4-0 立牌 */
-{const g=new THREE.Group();g.position.set(0,91,-35.5);sc.add(g);const b=new THREE.Group();b.position.y=21;b.rotation.x=-.05;g.add(b);
+{const g=new THREE.Group();g.position.set(0,76.8,-31);sc.add(g);const b=new THREE.Group();b.position.y=21;b.rotation.x=-.05;g.add(b);
  box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),b);panel('x40',70,40,b,0,0,.02);
  box(14,1.6,6,-22,.8,0,WOOD2,g);box(14,1.6,6,22,.8,0,WOOD2,g)}
 /* 左右側盤（滑軌拉出）＋立架 */
-function tray(side,card,lab){const g=new THREE.Group();g.position.set(side*38,20,0);sc.add(g);
+function tray(side,card,lab){const g=new THREE.Group();g.position.set(side*38,26,0);sc.add(g);
  const inner=new THREE.Group();g.add(inner);
- box(26,1.2,30,side*13,0,2,WOOD2,inner);box(26,3,1,side*13,1.5,16.5,WOOD,inner);
+ box(30,1.2,30,side*15,0,2,WOOD2,inner);box(30,3,1,side*15,1.5,16.5,WOOD,inner);
  const rail=new THREE.MeshStandardMaterial({color:0xaab0b4,metalness:.8,roughness:.3});box(1.2,1.4,30,side*1,-.8,2,rail,inner);
- const st=new THREE.Group();st.position.set(side*13,.6,4);st.rotation.x=-.28;inner.add(st);
+ const st=new THREE.Group();st.position.set(side*15,.6,4);st.rotation.x=-.28;inner.add(st);
  box(24,32,1,0,16,-.6,WOOD,st);box(24,5,1.4,0,2.5,.6,WOOD2,st);
  [-1.5,-.5,.5,1.5].forEach(i=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.7,20),new THREE.MeshBasicMaterial({color:0x2b2118}));h.position.set(i*4.53,1.6,1.35);st.add(h)});
  panel(card,21,29.7,st,0,19.5,0,0,card);
@@ -340,5 +341,4 @@ requestAnimationFrame(tick);
 })();
 }
 </script>
-
 </body></html>
