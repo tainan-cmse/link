@@ -101,7 +101,7 @@ textarea{width:100%;min-height:84px;font:16px/1.5 "Noto Sans TC",sans-serif;padd
    </section>
    <ul class="list" id="list"></ul>
   </div>
-  <div class="foot"><span class="sum" id="sum"></span><button class="btn" id="copy">複製全部意見</button></div>
+  <div class="foot"><span class="sum" id="sum"></span><button class="btn" id="send" hidden>送出意見</button><button class="btn" id="copy">複製全部意見</button></div>
  </aside>
 </div>
 <div id="zoom" hidden><img alt=""></div>
@@ -168,6 +168,17 @@ $('#copy').addEventListener('click',()=>{
  ITEMS.forEach(i=>{const r=R[i.id];if(r&&r.st)L.push(`${i.c} ${i.t}（${i.pg}）：${r.st==='ok'?'內容無誤':'需修改'}${r.memo?'｜'+r.memo:''}`)});
  const t=L.join('\n');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#copy').textContent='已複製'},()=>{$('#copy').textContent='無法複製'}).finally(()=>setTimeout(()=>{$('#copy').textContent='複製全部意見'},1600));
+});
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzo1Ct8ro_8z9tr3qdqHwHlbG9p8Tsw61ymhu2xqEL5FUcZmCzLxvDbEe010_R2w7BN3g/exec';
+if(SHEET_URL)$('#send').hidden=false;
+$('#send').addEventListener('click',()=>{
+ const who=$('#who').value.trim();if(!who){$('#who').focus();$('#send').textContent='請先填校對人';setTimeout(()=>{$('#send').textContent='送出意見'},1800);return}
+ const rows=ITEMS.filter(i=>R[i.id]&&R[i.id].st).map(i=>({code:i.c,title:i.t,page:i.pg,st:R[i.id].st==='ok'?'內容無誤':'需修改',memo:R[i.id].memo||''}));
+ if(!rows.length){$('#send').textContent='還沒有勾選';setTimeout(()=>{$('#send').textContent='送出意見'},1800);return}
+ $('#send').disabled=true;$('#send').textContent='送出中…';
+ fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({box:'箱二',who,rows})})
+ .then(()=>{$('#send').textContent='已送出 '+rows.length+' 筆'},()=>{$('#send').textContent='送出失敗，請改用複製'})
+ .finally(()=>{setTimeout(()=>{$('#send').disabled=false;$('#send').textContent='送出意見'},2500)});
 });
 renderList();
 
@@ -349,4 +360,5 @@ requestAnimationFrame(tick);
 })();
 }
 </script>
+
 </body></html>

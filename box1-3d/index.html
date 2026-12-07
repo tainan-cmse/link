@@ -173,7 +173,7 @@ $('#copy').addEventListener('click',()=>{
  const t=L.join('\n');
  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$('#copy').textContent='已複製'},()=>{$('#copy').textContent='無法複製'}).finally(()=>setTimeout(()=>{$('#copy').textContent='複製全部意見'},1600));
 });
-const SHEET_URL='';
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzo1Ct8ro_8z9tr3qdqHwHlbG9p8Tsw61ymhu2xqEL5FUcZmCzLxvDbEe010_R2w7BN3g/exec';
 if(SHEET_URL)$('#send').hidden=false;
 $('#send').addEventListener('click',()=>{
  const who=$('#who').value.trim();if(!who){$('#who').focus();$('#send').textContent='請先填校對人';setTimeout(()=>{$('#send').textContent='送出意見'},1800);return}
