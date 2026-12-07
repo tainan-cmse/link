@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>檔案體驗箱校稿入口</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efeae0;--pane:#fff;--ink:#1f1f1f;--mut:#6b665d;--line:#ddd6c8;--y:#ffdb1a;--red:#d71f1f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1916;--pane:#24211d;--ink:#f1ede4;--mut:#a9a294;--line:#3a352e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 16px 56px}
+header{margin-bottom:28px}
+.tag{display:inline-block;background:var(--y);color:#1f1f1f;padding:2px 10px;font-size:14px;margin-bottom:10px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.25;margin:0 0 10px;font-weight:500}
+.lead{color:var(--mut);margin:0;max-width:46em;text-wrap:pretty}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;background:var(--pane);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-2px);border-color:var(--red);outline:none}
+.pic{height:230px;display:grid;place-items:center;background:#f6f2ea;padding:14px}
+@media (prefers-color-scheme:dark){.pic{background:#2c2823}}
+.pic img{max-width:100%;max-height:200px;object-fit:contain}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.no{font-size:14px;color:var(--red)}
+.t{font-size:19px;line-height:1.35}
+.s{font-size:14px;color:var(--mut)}
+.go{margin-top:auto;padding-top:10px;font-size:14px}
+.go::after{content:" →"}
+h2{font-size:18px;font-weight:500;margin:36px 0 12px}
+ol{margin:0;padding-left:1.4em;color:var(--mut)}
+ol li{margin:2px 0;text-wrap:pretty}
+.more{display:flex;flex-wrap:wrap;gap:10px}
+.more a{background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:10px 14px;color:inherit;text-decoration:none}
+.more a:hover{border-color:var(--red)}
+footer{margin-top:40px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="tag">館方校稿用</span>
+<h1>檔案體驗箱 3D 校稿</h1>
+<p class="lead">四個體驗箱都做成可以轉動的 3D 模型，點選箱子上的每一塊圖版，就能對照內容並留下修改意見。</p>
+</header>
+
+<div class="grid">
+<a class="card" href="box1-3d/"><div class="pic"><img src="home/b1.webp" alt="箱一實體照片"></div>
+<div class="body"><span class="no">箱一｜徵集</span><span class="t">檔案也有國家隊！？</span><span class="s">全息版、手轉版</span><span class="go">開始校對</span></div></a>
+<a class="card" href="box2-3d/"><div class="pic"><img src="home/b2.webp" alt="箱二實體照片"></div>
+<div class="body"><span class="no">箱二｜保存</span><span class="t">檔案入住選手村</span><span class="s">&nbsp;</span><span class="go">開始校對</span></div></a>
+<a class="card" href="box3-3d/"><div class="pic"><img src="home/b3.webp" alt="箱三實體照片"></div>
+<div class="body"><span class="no">箱三｜修護</span><span class="t">檔案後勤神救援</span><span class="s">&nbsp;</span><span class="go">開始校對</span></div></a>
+<a class="card" href="box4-3d/"><div class="pic"><img src="home/b4.webp" alt="箱四實體照片"></div>
+<div class="body"><span class="no">箱四｜應用</span><span class="t">檔案的斜槓人生</span><span class="s">&nbsp;</span><span class="go">開始校對</span></div></a>
+</div>
+
+<h2>怎麼校對</h2>
+<ol>
+<li>點進一個箱子，拖曳可以旋轉、滾輪或雙指可以縮放。</li>
+<li>點箱子上的圖版，或點旁邊的清單，就會出現該頁的校稿圖。</li>
+<li>勾選「內容無誤」或「需修改」，需修改請在備註寫下要改的地方。</li>
+<li>填上校對人姓名，按「送出意見」，意見就會彙整到修正清單。</li>
+</ol>
+
+<h2>其他頁面</h2>
+<div class="more"><a href="fivebox/">五箱修改清單</a></div>
+
+<footer>檔案體驗箱暨主題行動展示設計製作案</footer>
+</div>
+</body>
+</html>
