@@ -1,0 +1,229 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<title>五箱修改清單</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#141414,#f2f2f2);--yel:#ffd61e;--soft:light-dark(#f6f5f1,#1f1f1f);--line:light-dark(#dedcd6,#333);--red:light-dark(#c8371e,#ff7a5c);--green:light-dark(#1f7a3a,#5fd38a);--mut:light-dark(#5c5c5c,#a8a8a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.55 "Noto Sans TC",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--yel);color:#141414;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+.top .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
+h1{font-weight:700;font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.sub{margin:8px 0 0;font-size:15px;max-width:660px}
+.tally{text-align:right}.tally b{font-size:clamp(40px,7vw,64px);line-height:1;font-weight:700}.tally span{display:block;font-size:14px}
+.bar{height:10px;background:rgba(0,0,0,.15);border-radius:5px;margin-top:8px;width:220px;max-width:60vw;overflow:hidden}.bar i{display:block;height:100%;background:#141414;width:0}
+main{max-width:1320px;margin:0 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.chip{font:inherit;font-size:14px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section.box{margin-top:34px;border-top:3px solid var(--ink);padding-top:14px}
+section.box>h2{font-size:24px;font-weight:700;margin:0 0 14px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+section.box>h2 small{font-size:14px;color:var(--mut);font-weight:500}
+.lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);align-items:start}
+.fig{position:sticky;top:12px;background:var(--soft);border-radius:10px;padding:10px}
+.fig .pic{position:relative}
+.fig img{display:block;width:100%;height:auto}
+.pnm{font-weight:700;font-size:14px;margin:4px 2px 6px}.fig.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}.fig.two .nopin{grid-column:1/3}.fig.two .lab{font-size:clamp(13px,1.2vw,17px);padding:4px 7px 5px}
+.fig{max-height:none}
+.lab{position:absolute;transform:translate(-50%,-50%);font:700 clamp(14px,1.6vw,21px)/1 "Noto Sans TC",sans-serif;background:var(--yel);color:#141414;padding:6px 10px 7px;border:0;border-radius:4px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.28);white-space:nowrap;display:flex;gap:6px;align-items:center}
+.lab i{font-style:normal;font-size:12px;background:#141414;color:var(--yel);border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+.lab.q i{background:var(--red);color:#fff}
+.lab.det{background:#fff;border:2px solid var(--yel)}
+.lab.done{background:#bfe5c8}.lab.done i{background:var(--green);color:#fff}
+.lab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.nopin{margin:10px 2px 0;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nopin .lab{position:static;transform:none;font-size:15px;padding:4px 8px}
+.zone{border:1.5px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden;scroll-margin-top:12px;transition:box-shadow .3s}
+.zone.flash{box-shadow:0 0 0 4px var(--yel)}
+.zh{display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--soft);border-bottom:1.5px solid var(--line)}
+.zh .code{background:var(--yel);color:#141414;font-weight:700;font-size:20px;padding:2px 10px;border-radius:4px;white-space:nowrap}
+.zh .nm{font-weight:700;font-size:15px}
+.zh .ct{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap}
+.it{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:6px 12px;padding:12px;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.ck{width:30px;height:30px;border:2px solid var(--ink);border-radius:6px;background:transparent;cursor:pointer;display:grid;place-items:center;padding:0}
+.ck:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.it.on .ck{background:var(--ink)}
+.it.on .ck::after{content:"";width:9px;height:15px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.u{font-weight:700;font-size:14px}
+.tx{font-size:15px}
+.it.on .u,.it.on .tx{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mut)}
+.tag{font-size:13px;white-space:nowrap;padding:2px 8px;border-radius:99px;border:1px solid currentColor;align-self:start}
+.tag.q{color:var(--red)}.tag.n{color:var(--mut)}.it.on .tag{color:var(--green)}
+.g{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px}
+.th{padding:0;border:1px solid var(--line);border-radius:6px;background:var(--soft);cursor:zoom-in;display:block;overflow:hidden}
+.th img{display:block;width:200px;height:150px;object-fit:cover}
+.g.many .th img{width:120px;height:90px}
+.grp{display:flex;flex-direction:column;gap:4px}.gr{display:flex;flex-wrap:wrap;gap:8px}.gl{font-size:12px;color:var(--mut)}.grp.af .gl{color:var(--green);font-weight:700}.grp.af .th{border:2px solid var(--green)}.grp.af .th img{object-fit:contain;background:#fff}.tag.p{color:#8a5a00}
+.memo{grid-column:2/4;width:100%;font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink)}
+.new{font-size:11px;color:var(--mut);font-weight:500;margin-right:6px}
+.del{font:inherit;font-size:12px;color:var(--red);background:transparent;border:0;cursor:pointer;padding:0 0 0 8px;text-decoration:underline}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:9;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px}
+.lb.open{display:flex}.lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:4px}
+.lb .bar2{display:flex;gap:10px;align-items:center;color:#fff;font-size:14px}
+.lb button{font:inherit;color:#fff;background:transparent;border:1.5px solid #fff;border-radius:99px;padding:6px 16px;cursor:pointer;min-height:40px}
+.add{margin:34px 0 0;padding:18px;border:2px solid var(--ink);border-radius:10px;background:var(--soft)}
+.add h3{margin:0 0 12px;font-size:18px}
+.add .f{display:grid;grid-template-columns:130px 170px minmax(0,1fr) minmax(0,2fr) 110px;gap:10px;align-items:end}
+.add label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.add select,.add input[type=text]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:42px}
+.add .r2{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.btn{font:inherit;font-weight:700;padding:8px 20px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;min-height:42px}
+.foot{font-size:13px;color:var(--mut);margin-top:18px}
+.mut{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.fig{position:static}.add .f{grid-template-columns:1fr 1fr}.th img{width:150px;height:112px}.tally{text-align:left}}
+@media(max-width:480px){.add .f{grid-template-columns:1fr}}
+</style>
+
+<div class="band top"><div class="in">
+  <div><h1>五箱修改清單</h1><p class="sub">左邊是箱體，黃色編號標出要改的單元，數字是還沒改的項目數。點編號跳到右邊那一區，旁邊就是要改的照片。改好點方框打勾，備註直接打字，會自動存檔。紅色是還沒定的，「實體施工」是要在箱子上現場做的。綠框是改好後的圖。</p></div>
+  <div class="tally"><b id="cnt">0/0</b><span>已完成</span><div class="bar"><i id="bar"></i></div></div>
+</div></div>
+
+<main class="band" style="padding-top:16px">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+  <section class="add" id="add"><h3>新增項目</h3>
+   <div class="f">
+    <label>箱別<select id="aBox"><option value="b1">箱一 徵集</option><option value="b2">箱二 保存</option><option value="b3">箱三 修護</option><option value="b4">箱四 應用</option></select></label>
+    <label>單元編號<select id="aZone"></select></label>
+    <label>位置<input type="text" id="aUnit" placeholder="例：右門內側"></label>
+    <label>要改的內容<input type="text" id="aText" placeholder="要怎麼改"></label>
+    <label>狀態<select id="aSt"><option value="todo">待改</option><option value="ask">待確認</option></select></label>
+   </div>
+   <div class="r2"><label style="flex-direction:row;align-items:center;gap:8px">照片（可選）<input type="file" id="aPh" accept="image/*" multiple></label><button class="btn" id="aGo">加入清單</button><span id="aMsg" class="mut"></span></div>
+  </section>
+  <p class="foot"><span id="st">讀取中…</span>　點照片可放大。原檔在 箱體／照片1202／各箱「修正註記」資料夾，與 12/04 傳的照片。</p>
+</main>
+<div class="lb" id="lb" role="dialog" aria-label="原始照片"><img id="lbi" alt=""><div class="bar2"><span id="lbn"></span><button id="lbp">上一張</button><button id="lbx">關閉</button><button id="lbnx">下一張</button></div></div>
+
+<script>
+{
+const BOX={b1:'箱一 徵集',b2:'箱二 保存',b3:'箱三 修護',b4:'箱四 應用'};
+const NOTE={b1:'1-3 在全息版；壓克力面兩版都要改',b2:'',b3:'',b4:''};
+const CUT={b1h:'img/1b7a178d9bb15baef207384480c26d08.png',b1:'img/9ad10f203a86f0c2f1ede5414309218e.png',b2:'img/6181b59c1ce13db5349ec06a10e0f832.png',b3:'img/aa63601687a53298b40da9c233563bab.png',b4:'img/890f38123cda78b6ecc56f30683e0521.png'};
+const CUTWH={b1h:[808,1100],b1:[778,1100],b2:[1100,787],b3:[1100,1031],b4:[1100,880]};
+// [code, name, x%, y%]  (x,y null = not visible in the box photo)
+const PICS={b1:[['b1h','全息版'],['b1','手轉版']],b2:[['b2','']],b3:[['b3','']],b4:[['b4','']]};
+const PINX={b1:[['1-4',50,57,'b1h']]};
+const DET={};
+const ZONES={
+ b1:[['1-3','為什麼要認識國家檔案（全息版）',50,40,'b1h'],['1-4','壓克力面（全息版＋手轉版）',50,55],['轉動輪','手轉版 左側滾筒 細部',19,33],['轉動把手','手轉版 右側滾筒 細部',79,33],['1-5','抽屜圖卡',50,84]],
+ b2:[['2-0','前言立牌',50,7],['2-1','檔案典藏櫃',58,27],['2-2','換裝互動 左門板',14,33],['2-4','密集櫃模型',50,62],['側板','木箱側板（所有箱體）',31,72],['2-5','軌道板',null,null]],
+ b3:[['3-5','抽屜壓克力面與木框',36,64],['工具盒','工具盒',82,64]],
+ b4:[['4-0','前言立牌',40,16],['4-1','掃描框',47,40],['4-4','旋鈕開門（照片上看不到）',null,null],['4-5','數位化的應用 立架',73,46],['4-7','無限可能',78,83]]
+};
+const PH={"IMG_6896":"671464b5d575149d716c58e11d921039","IMG_6897":"460c5ee299223c3f0c9557e11c87db86","IMG_6898":"26206912acd1a7df4a45dab5a6f9c67b","IMG_6899":"48e2d44d64bb2183618079d0efb4aed7","IMG_6804": "f194cd6b0558dddc2da51a6f122b128a", "IMG_6805": "866734cff2c968d7d077f55026192b10", "IMG_6806": "1e37253d9bd9541aaf7d32ea15156725", "IMG_6811": "98071e60315fbb18e7f8f3a3f6292f4e", "IMG_6812": "520b8aa7c13f8e6430da36fe3352fa88", "IMG_6813": "217871e6b4a8b3f777a288cd7d686dfb", "IMG_6815": "c6b32cbb9e82313ffce165b10f813ef0", "IMG_6817": "01311536504d5fa1f389917aebe01da6", "IMG_6818": "a34f95e78dc253a6852065b5bceb4660", "IMG_6819": "0ecbc5210b10db607e52465c10f8931a", "IMG_6820": "2822ef519a20d7c6db771b7c4d691de5", "IMG_6821": "b6ed31b4acce22f9830cfa0695456125", "IMG_6822": "af1822a8f1e459a0e049da7298978207", "IMG_6823": "6a5a8f0b3938f302eb96e0b79bd7f9c8", "IMG_6824": "18ffb4df0dced9b6bc20382d9c14e52f", "IMG_6825": "80903690d8f133e5491030c292ed4c71", "S__176988163": "57c039e45d2d10d52ca5161a38b3dc48", "S__176988168": "5fe17b0f167d14f53c7597c3db02f271", "S__176988169": "30962bacd8f7c828e09347e1128b411f", "S__176988171": "eb814f23702e89451a6d60f221458772", "S__176988175": "3d1fa0c5d33f2064f8f1702886b65549", "S__176988176": "d28d04d3a0cc2a12ccaf299c40ba088e", "S__176988177": "56e72528c1f58fa164e1cc0199a20496", "S__176988178": "e9d7973d9dc51cb224ab64218b3627d1", "S__176988179": "589410b635557c3d2f1f58dbe597b19d"};
+const ITEMS=[
+ ["b1", "1", "壓克力面 操作說明", "改成「用磁鐵吸取卡片放入感應口，並從抽屜找到對應圖號，聆聽自己選到的檔案有什麼故事」", "IMG_6804 IMG_6899 IMG_6896", "todo", "2041e8725044aa2c4986140118028502"],
+ ["b1", "2", "壓克力面 來源說明", "改成「國家檔案的來源有哪些？共有四種，一個顏色代表一種。讓我們來看一看！」", "IMG_6805 IMG_6899 IMG_6896", "todo", "2041e8725044aa2c4986140118028502"],
+ ["b1", "3", "1-3 內文", "「國家檔案」全部改「檔案」", "IMG_6806", "todo", "565957d7cb891a74748699db0d180bbd"],
+ ["b1", "4", "1-3 中間題", "「一份檔案，是常民的？還是國家的？」整句連同表格刪除", "IMG_6806", "todo", "565957d7cb891a74748699db0d180bbd"],
+ ["b1", "5", "1-3 標題", "換新標題「為什麼要認識檔案」", "IMG_6806", "todo", "565957d7cb891a74748699db0d180bbd"],
+ ["b1", "6", "抽屜圖卡", "多張系列只印打勾那一張：卡 2 沖繩地圖、9、10、14、19、21", "S__176988168 S__176988171 S__176988176 S__176988177 S__176988178 S__176988179", "todo", "31ec73cf0782f54b8db3a768dd712cc2"],
+ ["b1", "7", "圖卡 7 三七五減租", "裝訂移入，加封面（1206 更新版）", "S__176988169", "todo", "f448a69411351fcfb5218ef2efc40072"],
+ ["b1", "8", "憲法目錄", "封面與目錄合成一張（圖卡第 5 張）", "S__176988175", "todo", "16eadbde918b8eb405407ec404a064d9"],
+ ["b1", "10", "轉動輪側", "「往前轉／往後轉」不再貼這側，移到轉動把手側；這側只留「轉動輪」標示", "IMG_6898", "todo", "bf8a15218de875cfc1979c2530cf94c6"],
+ ["b1", "9", "轉動把手側 上下把手", "上把手旁貼「往後轉」、下把手旁貼「往前轉」", "IMG_6897", "todo", "fbe1acf076e61f4f8f2bc5076e59f745"],
+ ["b2", "1", "2-1 檔案典藏櫃 標題", "刪「櫃」，改「檔案典藏」；第二行最後一字是「是」", "IMG_6812", "todo", "f78b54f1e78bbe4dab36dcf1701e5df3"],
+ ["b2", "2", "2-2 換裝互動 左門板", "黃色片改成強力磁片，用吸的，不用魔鬼氈", "IMG_6813", "phys", ""],
+ ["b2", "3", "2-4 密集櫃模型", "檔案夾標籤顏色調整（實體施工，檔案已調整）", "IMG_6811", "phys", "3a11618a3bc0bf97ee76fd19c1f4c82f"],
+ ["b2", "4", "2-0 第三關", "「1 隊員」空白圓圈補上頭像", "IMG_6819", "todo", "589ecedeff724847ec9719b64e7200b2"],
+ ["b2", "5", "木箱側板（所有箱體）", "箱一～箱四的木箱側板全部改淺色，顏色配合箱子", "S__176988163", "phys", ""],
+ ["b2", "6", "2-5 軌道板", "軌道板上色", "", "phys", ""],
+ ["b3", "1", "工具盒 標籤", "標籤改用透明反貼貼紙（膠面在圖文面），貼在壓克力面內側，從外面看是正字", "IMG_6815", "todo", "410378c5f636b12717b4321ba59da755"],
+ ["b3", "2", "抽屜壓克力面 第6層", "推片由上往下排第 1～6 層，第 6 層為底板", "IMG_6818", "todo", "fd9a97920894c683687572e5897544af"],
+ ["b3", "3", "抽屜上緣木框", "此項可略，不做", "IMG_6817", "todo", ""],
+ ["b4", "1", "4-0 第一關 數位轉型", "內容整體上移 24 mm，最後一個對話框不再被箱緣擋住", "IMG_6821", "todo", "8067c88e240db701b7d0166bdcc23114"],
+ ["b4", "2", "4-1 掃描框側邊", "加互動步驟貼紙（3 步驟）", "IMG_6822", "todo", "dd2ad8c35dcbacd5bd8deca31b61f07c"],
+ ["b4", "3", "4-4 旋鈕左", "旋鈕左側貼橫式貼紙 5.5 × 2.4 cm：「順時鐘轉到 5」＋「檔案館的門就會打開！」", "IMG_6823", "todo", "a30044fcd7572c4bd4cde9ac053d7a25"],
+ ["b4", "4", "4-4 旋鈕右", "旋鈕裝置做大", "IMG_6823", "phys", ""],
+ ["b4", "5", "4-4 門上", "左門國家檔案館標準字（直排）、右門 QR（虛擬檔案館），各 3.6 × 8 cm", "IMG_6823", "todo", "b1c449512fcc659f6ad933a906ac043d"],
+ ["b4", "6", "4-4 左側", "QR 放大 1.2 倍", "IMG_6823", "todo", "b1ee2adcbe96e96e1715a6593bdad68a"],
+ ["b4", "7", "4-4 步驟框", "刪「，轉到 5 就看見檔案館」", "IMG_6823", "todo", "b1ee2adcbe96e96e1715a6593bdad68a"],
+ ["b4", "8", "4-4 申請方式標題", "刪「提出」", "IMG_6823", "todo", "b1ee2adcbe96e96e1715a6593bdad68a"],
+ ["b4", "9", "4-5 數位化的應用 立架", "立架下緣（洞孔上方）貼「Tip：選到正確才可抽開」7 × 1.7 cm", "IMG_6825", "todo", "bbe242d8a41aeafbd98951f187c9f135"],
+ ["b4", "10", "4-7 無限可能 第 1 組", "標籤改「圖片 → 文創商品」", "IMG_6824", "todo", "eb6787b1cf2c298b988ca4da06e471e1"],
+ ["b4", "11", "4-7 無限可能 第 3 組", "左標籤改「照片」", "IMG_6824", "todo", "eb6787b1cf2c298b988ca4da06e471e1"],
+ ["b4", "12", "4-1 掃描框左側直條", "改貼直式說明貼紙 6 × 20 cm「移動掃描燈條，看看每一片檔案」（原滑軌上方膠帶的註記，指的是上方掃描框）", "IMG_6820", "todo", "dc3d3e66f8d18e26d04329925d2a8efa"],
+ ["b4", "13", "4-7 木蓋（鉸鏈）", "木蓋放一張本箱人物圖：先放秀肌肉哥大頭像，之後換新姿勢圖；尺寸待量", "", "todo", "9e8800bc88a56d305cc300cdff40617f"]
+];
+const ZMAP={"b1-1": "1-4", "b1-2": "1-4", "b1-3": "1-3", "b1-4": "1-3", "b1-5": "1-3", "b1-6": "1-5", "b1-7": "1-5", "b1-8": "1-5", "b2-1": "2-1", "b2-2": "2-2", "b2-3": "2-4", "b2-4": "2-0", "b2-5": "側板", "b3-1": "工具盒", "b3-2": "3-5", "b3-3": "3-5", "b4-1": "4-0", "b4-2": "4-1", "b4-3": "4-4", "b4-4": "4-4", "b4-5": "4-4", "b4-6": "4-4", "b4-7": "4-4", "b4-8": "4-4", "b4-9": "4-5", "b4-10": "4-7", "b4-11": "4-7", "b4-12": "4-1", "b1-9": "轉動把手", "b1-10": "轉動輪", "b2-6": "2-5", "b4-13": "4-7"};
+const AFL={"img/bf8a15218de875cfc1979c2530cf94c6.jpg": "箱一 p.26", "img/9e8800bc88a56d305cc300cdff40617f.jpg": "暫放圖", "img/2041e8725044aa2c4986140118028502.jpg": "箱一 p.24", "img/565957d7cb891a74748699db0d180bbd.jpg": "箱一 p.11", "img/31ec73cf0782f54b8db3a768dd712cc2.jpg": "箱一 p.29", "img/f448a69411351fcfb5218ef2efc40072.jpg": "箱一 p.32", "img/16eadbde918b8eb405407ec404a064d9.jpg": "箱一 p.31", "img/fbe1acf076e61f4f8f2bc5076e59f745.jpg": "箱一 p.25", "img/f78b54f1e78bbe4dab36dcf1701e5df3.jpg": "箱二 p.6", "img/589ecedeff724847ec9719b64e7200b2.jpg": "箱二 p.5", "img/410378c5f636b12717b4321ba59da755.jpg": "箱三 p.7", "img/fd9a97920894c683687572e5897544af.jpg": "箱三 p.20", "img/8067c88e240db701b7d0166bdcc23114.jpg": "箱四 p.5", "img/dd2ad8c35dcbacd5bd8deca31b61f07c.jpg": "箱四 p.8", "img/a30044fcd7572c4bd4cde9ac053d7a25.jpg": "箱四 p.15", "img/b1c449512fcc659f6ad933a906ac043d.jpg": "箱四 p.16", "img/b1ee2adcbe96e96e1715a6593bdad68a.jpg": "箱四 p.13", "img/bbe242d8a41aeafbd98951f187c9f135.jpg": "箱四 p.19", "img/eb6787b1cf2c298b988ca4da06e471e1.jpg": "箱四 p.24", "img/dc3d3e66f8d18e26d04329925d2a8efa.jpg": "箱四 p.27", "img/3a11618a3bc0bf97ee76fd19c1f4c82f.jpg": "實景照片"};
+const TAG={todo:['待改','n'],ask:['待確認','q'],phys:['實體施工','p']};
+let S={},db=null,tmr=null,F='all',X=[],assets=null,LB=[],LBi=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// item: {box,id,zone,unit,text,ph,st,extra}
+const items=()=>ITEMS.map(i=>({box:i[0],id:i[0]+'-'+i[1],zone:ZMAP[i[0]+'-'+i[1]]||'其他',unit:i[2],text:i[3],ph:String(i[4]||'').split(/\s+/).filter(Boolean),af:i[6]?['img/'+i[6]+'.jpg']:[],st:i[5]})).concat(X.map(x=>({box:x.box,id:x.id,zone:x.zone||'其他',unit:x.unit||'',text:x.text||'',ph:(x.ph||[]).map(p=>'@'+p),af:[],st:x.st==='ask'?'ask':'todo',extra:1})));
+const purl=n=>n[0]==='@'?'/_blob/'+n.slice(1).replace(/[^0-9a-f]/g,''):(PH[n]?'img/'+PH[n]+'.jpg':null);
+const on=id=>!!(S[id]||{}).on;
+function zonesOf(b,its){const z=ZONES[b].slice();its.forEach(i=>{if(!z.some(q=>q[0]===i.zone))z.push([i.zone,i.zone==='其他'?'其他':'',null,null])});return z}
+let SEEN=new Set();
+function itemHTML(i){const v=S[i.id]||{},tg=v.on?(i.st==='phys'?['實體施工・已完成','n']:['已完成','n']):TAG[i.st],u=i.ph.map(purl).filter(Boolean).filter(x=>!SEEN.has(x));u.forEach(x=>SEEN.add(x));i={...i,af:i.af.filter(x=>!SEEN.has(x))};i.af.forEach(x=>SEEN.add(x));
+ return `<div class="it ${v.on?'on':''}" data-id="${esc(i.id)}"><button class="ck" aria-label="完成：${esc(i.unit)}" aria-pressed="${!!v.on}"></button><div><div class="u">${i.extra?'<span class="new">新增</span>':''}${esc(i.unit)}${i.extra?'<button class="del">刪除</button>':''}</div><div class="tx">${esc(i.text)}</div></div><span class="tag ${tg[1]}">${tg[0]}</span>${(u.length||i.af.length)?(L=>`<div class="g ${u.length>2?'many':''}">${u.length?`<div class="grp"><span class="gl">現場註記</span><div class="gr">${u.map((x,k)=>`<button class="th" data-ph="${esc(L.join('|'))}" data-i="${k}" aria-label="放大照片"><img loading="lazy" src="${esc(x)}" alt=""></button>`).join('')}</div></div>`:''}${i.af.length?`<div class="grp af"><span class="gl">改好後${i.af.map(x=>AFL[x]?'｜'+(AFL[x].startsWith('箱')?'校稿版 ':'')+AFL[x]:'').join('')}</span><div class="gr">${i.af.map((x,k)=>`<button class="th" data-ph="${esc(L.join('|'))}" data-i="${u.length+k}" aria-label="放大改好後的圖"><img loading="lazy" src="${esc(x)}" alt=""></button>`).join('')}</div></div>`:''}</div>`)(u.concat(i.af)):''}<input class="memo" id="m-${esc(i.id)}" placeholder="備註" value="${esc(v.memo||'')}"></div>`}
+function render(){
+ const ae=document.activeElement,fid=ae&&ae.classList.contains('memo')?ae.id:null,pos=fid?ae.selectionStart:0;
+ SEEN=new Set();
+ const ALL=items(),all=ALL.length,n=ALL.filter(i=>on(i.id)).length;
+ document.getElementById('cnt').textContent=n+'/'+all;
+ document.getElementById('bar').style.width=(all?n/all*100:0)+'%';
+ const cnt=b=>{const its=ALL.filter(i=>i.box===b);return its.filter(i=>on(i.id)).length+'/'+its.length};
+ document.getElementById('chips').innerHTML=[['all','全部 '+n+'/'+all],...Object.keys(BOX).map(b=>[b,BOX[b]+' '+cnt(b)]),['ask','只看待確認']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${F===k}">${esc(l)}</button>`).join('');
+ const boxes=F==='all'||F==='ask'?Object.keys(BOX):[F];
+ document.getElementById('list').innerHTML=boxes.map(b=>{
+  const its=ALL.filter(i=>i.box===b&&(F!=='ask'||(i.st==='ask'&&!on(i.id))));if(!its.length)return'';
+  const zs=zonesOf(b,its).filter(z=>its.some(i=>i.zone===z[0])||(F!=='ask'&&DET[b+'|'+z[0]]));
+  const lab=z=>{const zi=its.filter(i=>i.zone===z[0]),left=zi.filter(i=>!on(i.id)),q=left.some(i=>i.st==='ask');if(!zi.length)return `<button class="lab det" data-z="${esc(b+'|'+z[0])}" ${z[2]!=null?`style="left:${z[2]}%;top:${z[3]}%"`:''} aria-label="${esc(z[0])} 細部照片">${esc(z[0])}</button>`;return `<button class="lab ${left.length?(q?'q':''):'done'}" data-z="${esc(b+'|'+z[0])}" ${z[2]!=null?`style="left:${z[2]}%;top:${z[3]}%"`:''} aria-label="${esc(z[0])}，${left.length} 項未完成">${esc(z[0])}<i>${left.length||'✓'}</i></button>`};
+  const pins=zs.filter(z=>z[2]!=null),off=zs.filter(z=>z[2]==null);
+  return `<section class="box" id="sec-${b}"><h2>${esc(BOX[b])} <small>${cnt(b)} 完成${NOTE[b]?'　'+esc(NOTE[b]):''}</small></h2><div class="lay"><div class="fig ${PICS[b].length>1?'two':''}">${PICS[b].map(([k,nm])=>`<div class="pw">${nm?`<div class="pnm">${esc(nm)}</div>`:''}<div class="pic" style="aspect-ratio:${CUTWH[k][0]}/${CUTWH[k][1]}"><img src="${CUT[k]}" alt="${esc(BOX[b]+' '+nm)} 箱體">${pins.filter(z=>(z[4]||b)===k).concat((PINX[b]||[]).filter(x=>x[3]===k).map(x=>{const z=zs.find(q=>q[0]===x[0]);return z?[z[0],z[1],x[1],x[2]]:null}).filter(Boolean)).map(lab).join('')}</div></div>`).join('')}${off.length?`<div class="nopin">照片上看不到：${off.map(lab).join('')}</div>`:''}</div><div>${zs.map(z=>{const zi=its.filter(i=>i.zone===z[0]);return `<div class="zone" id="z-${esc(b+'-'+z[0])}"><div class="zh"><span class="code">${esc(z[0])}</span><span class="nm">${esc(z[1])}</span><span class="ct">${zi.length?zi.filter(i=>on(i.id)).length+'/'+zi.length:'細部'}</span></div>${DET[b+'|'+z[0]]?`<div class="it det"><span></span><div class="g" style="grid-column:2/4">${(u=>u.map((x,k)=>`<button class="th" data-ph="${esc(u.join('|'))}" data-i="${k}" aria-label="放大照片"><img loading="lazy" src="${esc(x)}" alt=""></button>`).join(''))(DET[b+'|'+z[0]].map(purl).filter(Boolean))}<span class="mut" style="align-self:end">細部照片，無修改註記</span></div></div>`:''}${zi.map(itemHTML).join('')}</div>`}).join('')}</div></div></section>`}).join('');
+ if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
+}
+function st(t){document.getElementById('st').textContent=t}
+function save(){try{localStorage.setItem('fivechk',JSON.stringify(S))}catch(e){}if(!db)return;db.doc('checks/five').set({items:S,at:Date.now()}).then(()=>st('已存檔')).catch(()=>st('存檔失敗，你可能只有檢視權限'))}
+function saveX(){try{localStorage.setItem('fivex',JSON.stringify(X))}catch(e){}if(db)db.doc('checks/extra').set({rows:X,at:Date.now()}).then(()=>st('已存檔')).catch(()=>st('存檔失敗，你可能只有檢視權限'))}
+const lb=document.getElementById('lb');
+function showLB(){document.getElementById('lbi').src=LB[LBi];document.getElementById('lbn').textContent=(LBi+1)+' / '+LB.length;document.getElementById('lbp').hidden=document.getElementById('lbnx').hidden=LB.length<2;lb.classList.add('open');document.getElementById('lbx').focus()}
+function closeLB(){lb.classList.remove('open')}
+document.getElementById('lbx').onclick=closeLB;
+document.getElementById('lbp').onclick=()=>{LBi=(LBi-1+LB.length)%LB.length;showLB()};
+document.getElementById('lbnx').onclick=()=>{LBi=(LBi+1)%LB.length;showLB()};
+lb.addEventListener('click',e=>{if(e.target===lb)closeLB()});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('open'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowRight')document.getElementById('lbnx').click();if(e.key==='ArrowLeft')document.getElementById('lbp').click()});
+document.addEventListener('click',e=>{
+ if(e.target.closest('.lb'))return;
+ const c=e.target.closest('.chip');if(c){F=c.dataset.f;try{localStorage.setItem('fiveF',F)}catch(x){}render();return}
+ const l=e.target.closest('.lab');if(l){const [b,z]=l.dataset.z.split('|');const el=document.getElementById('z-'+b+'-'+z);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}return}
+ const t=e.target.closest('.th');if(t){LB=t.dataset.ph.split('|');LBi=+t.dataset.i;showLB();return}
+ const d=e.target.closest('.del');if(d){const id=d.closest('.it').dataset.id;const x=X.find(r=>r.id===id);if(x&&d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='再按一次確定刪除';return}if(x){X=X.filter(r=>r.id!==id);delete S[id];render();saveX();save()}return}
+ const b=e.target.closest('.ck');if(!b)return;const id=b.closest('.it').dataset.id;S[id]=Object.assign({},S[id],{on:!on(id)});render();save()});
+document.addEventListener('input',e=>{if(!e.target.classList.contains('memo'))return;const id=e.target.closest('.it').dataset.id;S[id]=Object.assign({},S[id],{memo:e.target.value});clearTimeout(tmr);tmr=setTimeout(save,700)});
+const aBox=document.getElementById('aBox'),aZone=document.getElementById('aZone');
+function fillZ(){aZone.innerHTML=ZONES[aBox.value].map(z=>`<option value="${esc(z[0])}">${esc(z[0]+' '+z[1].replace(/（.*）/,''))}</option>`).join('')+'<option value="其他">其他</option>'}
+aBox.onchange=fillZ;fillZ();
+const am=t=>document.getElementById('aMsg').textContent=t;
+document.getElementById('aGo').onclick=async()=>{
+ const unit=document.getElementById('aUnit').value.trim(),text=document.getElementById('aText').value.trim();
+ if(!unit&&!text){am('請填位置或內容');return}
+ const files=[...document.getElementById('aPh').files],ph=[];
+ if(files.length){if(!assets){am('這個檢視不能上傳照片，先只存文字')}else{for(const f of files){am('上傳照片 '+(ph.length+1)+'/'+files.length+'…');try{const r=await assets.upload(f);ph.push(r.id)}catch(err){am('照片上傳失敗')}}}}
+ X.push({id:'x'+Date.now().toString(36),box:aBox.value,zone:aZone.value,unit,text,st:document.getElementById('aSt').value,ph});
+ document.getElementById('aUnit').value='';document.getElementById('aText').value='';document.getElementById('aPh').value='';
+ am('已加入');render();saveX()};
+try{F=localStorage.getItem('fiveF')||'all'}catch(e){}
+const SEED={"b1-1": {"on": true}, "b1-10": {"on": true}, "b1-2": {"on": true}, "b1-3": {"on": true}, "b1-4": {"on": true}, "b1-5": {"memo": "換標題", "on": true}, "b1-6": {"on": true}, "b1-7": {"on": true}, "b1-8": {"on": true}, "b1-9": {"on": true}, "b2-1": {"on": true}, "b2-3": {"on": true}, "b2-4": {"on": true}, "b3-1": {"on": true}, "b3-2": {"on": true}, "b3-3": {"memo": "可略，不做", "on": true}, "b4-1": {"on": true}, "b4-10": {"on": true}, "b4-11": {"on": true}, "b4-12": {"on": true}, "b4-13": {"memo": "放一張本箱人物圖（ewen 改好姿勢再給）", "on": true}, "b4-2": {"on": true}, "b4-3": {"on": true}, "b4-5": {"on": true}, "b4-6": {"on": true}, "b4-7": {"on": true}, "b4-8": {"on": true}, "b4-9": {"on": true}};S=JSON.parse(JSON.stringify(SEED));try{const L=localStorage.getItem('fivechk');if(L)S=JSON.parse(L)||S}catch(e){}
+try{X=JSON.parse(localStorage.getItem('fivex')||'[]')||[]}catch(e){X=[]}
+render();
+(async()=>{
+ const c=window.claude;const d=c&&c.use?await c.use('db'):null;
+ if(!d){st('網頁版：已預先帶入 12/07 的勾選狀態；你的勾選只存在這台裝置');return}
+ c.use('assets').then(a=>{assets=a}).catch(()=>{});
+ db=d;db.doc('checks/extra').onSnapshot(sn=>{const v=sn&&sn.exists?sn.data():null;if(v&&Array.isArray(v.rows)){X=v.rows.filter(r=>r&&typeof r.id==='string'&&/^b[1-4]$/.test(r.box));render()}},()=>{});
+ const to=setTimeout(()=>st('讀取逾時，勾選仍可使用'),10000);
+ db.doc('checks/five').onSnapshot(snap=>{clearTimeout(to);const v=snap&&snap.exists?snap.data():null;if(v&&v.items&&!(document.activeElement&&document.activeElement.classList.contains('memo'))){S=v.items;render()}st('已同步，勾選會自動存檔')},()=>{clearTimeout(to);st('無法讀取共用資料')});
+})();
+}
+</script>
+
+</body></html>
