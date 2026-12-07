@@ -124,9 +124,9 @@ const ITEMS=[
  {id:'s2',c:'1-4 ②',t:'壓克力面貼紙｜國家檔案的來源有哪些？',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.24（全張 p.23，修正對照 p.27–28）'},
  {id:'s3',c:'1-4 ③',t:'壓克力面貼紙｜操作說明',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.24（全張 p.23，修正對照 p.27–28）'},
  {id:'s4',c:'1-4 ④',t:'卡片感應口／取出口／送回口',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.24（全張 p.23）',g:'感應口在正中；取出口、送回口的左右位置為推測。'},
- {id:'s5',c:'1-4 ⑤',t:'側板貼紙｜轉動把手',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.25（修正對照 p.27–28）',v:'m',g:'側板上的把手位置依照片推測。'},
- {id:'s7',c:'1-4 ⑦',t:'側板貼紙｜往後轉／往前轉',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.25（修正對照 p.27–28）',v:'m',g:'上：往後轉，下：往前轉。把手位置依照片推測。'},
- {id:'s6',c:'1-4 ⑥',t:'側板貼紙｜轉動輪',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.26',v:'m',g:'另一側側板，轉動輪位置依照片推測。'},
+ {id:'s5',c:'1-4 ⑤',t:'側板貼紙｜轉動把手',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.25（修正對照 p.27–28）',v:'m',g:'依現場側面照片：右側板上下各一支轉動把手，靠前緣。'},
+ {id:'s7',c:'1-4 ⑦',t:'側板貼紙｜往後轉／往前轉',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.25（修正對照 p.27–28）',v:'m',g:'上：往後轉，下：往前轉。貼紙位置為推測。'},
+ {id:'s6',c:'1-4 ⑥',t:'側板貼紙｜轉動輪',s:'貼紙（全張 92 × 57.5 cm）',pg:'p.26',v:'m',g:'依現場側面照片：轉動輪在左側板中段。'},
  {id:'c18',c:'1-5',t:'抽屜圖錄卡｜復刻國家檔案 1–8',s:'27.2 × 32 cm（含出血）',pg:'p.29–33',v:'h',d:1,g:'模型只示意第一張，抽屜內擺法依現場照片。'},
  {id:'c921',c:'1-5',t:'抽屜圖錄卡｜復刻國家檔案 9–21',s:'27.2 × 32 cm（含出血）',pg:'p.34–40',v:'h',d:1,g:'模型只示意第一張，抽屜內擺法依現場照片。'},
  {id:'x25',c:'1-5',t:'檔案國家隊的 25 類型｜資訊圖',s:'58.6 × 32.6 cm',pg:'p.41',v:'m',d:1,g:'抽屜內擺法依現場照片。'}
@@ -193,7 +193,7 @@ rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.outputEncoding=THREE.sRGBEncod
 const sc=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,1,1,3000);
 const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=30;ctl.maxDistance=480;ctl.maxPolarAngle=Math.PI*.52;
-const HOME={p:new THREE.Vector3(110,120,250),t:new THREE.Vector3(0,52,0)};
+const HOME={p:new THREE.Vector3(115,130,260),t:new THREE.Vector3(0,56,0)};
 cam.position.copy(HOME.p);ctl.target.copy(HOME.t);
 sc.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a66,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(80,220,160);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -232,69 +232,82 @@ function flat(id,w,h,parent,x,y,z,rz,file,lab){const m=panel(id,w,h,parent,x,y,z
 const HL=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0xd71f1f}));HL.visible=false;sc.add(HL);
 const HOLO=new THREE.Group(),HAND=new THREE.Group();sc.add(HOLO,HAND);
 
-/* 底座＋抽屜（y 0–13） */
-box(72,13,45,0,6.5,0);
+/* 依現場照片比例校正（以 1-3 寬 69 cm、1-0 款一 70×38、款二 71×45 為比例尺）
+   下到上：抽屜 y0–12 → 卡片口橫條 y12–19 → 斜面玻璃展示盒 y19–32 → 上櫃 y32–79（坐在展示盒後段上）→ 1-0 立牌 */
+box(74,12,46,0,6,0);
 const drawer=new THREE.Group();sc.add(drawer);
-box(66,1,40,0,1.5,0,WOOD2,drawer);box(1,10,40,-32.5,6,0,WOOD2,drawer);box(1,10,40,32.5,6,0,WOOD2,drawer);box(66,10,1,0,6,-19.5,WOOD2,drawer);
-box(70,11.5,1.6,0,6.5,23.3,WOOD,drawer);box(14,2,1.6,0,6.5,24.9,WOOD2,drawer);
+box(68,1,40,0,1.5,0,WOOD2,drawer);box(1,9,40,-33.5,5.5,0,WOOD2,drawer);box(1,9,40,33.5,5.5,0,WOOD2,drawer);box(68,9,1,0,5.5,-19.5,WOOD2,drawer);
+box(72,10.5,1.6,0,6,23.8,WOOD,drawer);box(16,2.2,1.6,0,4,25.4,WOOD2,drawer);
 const DH=new THREE.Group(),DM=new THREE.Group();drawer.add(DH,DM);
-flat('c18',27.2,32,DH,-14.6,2.1,0,0,'card1');
-flat('c921',27.2,32,DH,14.6,2.1,0,0,'card9');
-flat('x25',58.6,32.6,DM,0,2.1,0,0,'x25');
+flat('c18',27.2,32,DH,-18.4,2.1,.5,0,'card1');
+flat('c921',27.2,32,DH,18.4,2.1,.5,0,'card9');
+{const CC=[0xe9e4cf,0xd7e3a8,0xf2c6a0,0xe9e4cf,0xc9dca0];for(let i=0;i<4;i++)box(6.8,.45,29,0,2.25+i*.45,.5-(i%3)*.4,new THREE.MeshStandardMaterial({color:CC[i%5],roughness:.9}),DH)}
+flat('x25',58.6,32.6,DM,0,2.1,.5,0,'x25');
 
-/* 卡片口橫條（y 13–19） */
-box(72,6,45,0,16,0);
-box(10,1.2,.6,0,14.8,22.6,DARK);
-panel('s4',12,2.46,sc,0,17.3,22.56,0,'lab_in',false);
-panel('s4',12,2.46,sc,-22,16,22.56,0,'lab_out',false);
-panel('s4',12,2.46,sc,22,16,22.56,0,'lab_back',false);
-{const s=label('1-4 ④');s.scale.set(.7,.7,1);s.position.set(6.4,18.8,22.62);sc.add(s)}
+/* 卡片口橫條（y 12–19）：用現場照片貼圖 */
+box(74,7,46,0,15.5,0);
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(74,7.65),new THREE.MeshBasicMaterial({map:tex('band.jpg'),toneMapped:false}));m.position.set(0,15.5,23.02);sc.add(m)}
+panel('s4',12.6,2.3,sc,-.9,14.05,23.08,0,'lab_in',false);
+panel('s4',9,1.85,sc,-12.5,15.5,23.08,0,'lab_out',false);
+panel('s4',10,2.05,sc,15.5,15.5,23.08,0,'lab_back',false);
+{const s=label('1-4 ④');s.scale.set(.7,.7,1);s.position.set(6.2,18.6,23.12);sc.add(s)}
 
-/* 前方展示盒：斜面壓克力，下面散放 NFC 信封 */
-box(72,5,1.5,0,21.5,21.75);
-function sideTrap(x){const sh=new THREE.Shape();sh.moveTo(-10,0);sh.lineTo(10,0);sh.lineTo(10,5);sh.lineTo(-10,12);sh.lineTo(-10,0);
- const g=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:false});const m=new THREE.Mesh(g,WOOD);m.rotation.y=-Math.PI/2;m.position.set(x+.75,19,12.5);m.castShadow=m.receiveShadow=true;sc.add(m)}
-sideTrap(-35.25);sideTrap(36.75);
-const felt=new THREE.Mesh(new THREE.PlaneGeometry(69,20),new THREE.MeshStandardMaterial({color:0xe9dcc3,roughness:.95}));felt.rotation.x=-Math.PI/2;felt.position.set(0,19.05,12.5);felt.receiveShadow=true;sc.add(felt);
-flat('nfc',15.75,22.3,sc,-22,19.2,12.5,Math.PI/2+.12,'nfc1');
-flat('nfc',15.75,22.3,sc,0,19.35,12,Math.PI/2-.08,'nfc2',false);
-flat('nfc',15.75,22.3,sc,22,19.5,13,Math.PI/2+.05,'nfc3',false);
-const SL=Math.atan2(7,20),acrG=new THREE.Group();acrG.position.set(0,27.5,12.5);acrG.rotation.x=-Math.PI/2+SL;sc.add(acrG);
+/* 斜面玻璃展示盒（y 19–32，前高 5、後高 13，深 26），裡面散放 NFC 信封 */
+box(74,5,1.5,0,21.5,22.25);
+function sideTrap(x){const sh=new THREE.Shape();sh.moveTo(-3,0);sh.lineTo(23,0);sh.lineTo(23,5);sh.lineTo(-3,13);sh.lineTo(-3,0);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:false});const m=new THREE.Mesh(g,WOOD);m.rotation.y=-Math.PI/2;m.position.set(x+.75,19,0);m.castShadow=m.receiveShadow=true;sc.add(m)}
+sideTrap(-36.25);sideTrap(37.75);
+const felt=new THREE.Mesh(new THREE.PlaneGeometry(71,25),new THREE.MeshStandardMaterial({color:0xe9dcc3,roughness:.95}));felt.rotation.x=-Math.PI/2;felt.position.set(0,19.05,9.5);felt.receiveShadow=true;sc.add(felt);
+flat('nfc',15.75,22.3,sc,-22,19.2,9.5,Math.PI/2+.12,'nfc1');
+flat('nfc',15.75,22.3,sc,0,19.35,9,Math.PI/2-.08,'nfc2',false);
+flat('nfc',15.75,22.3,sc,22,19.5,10,Math.PI/2+.05,'nfc3',false);
+const SL=Math.atan2(8,26),acrG=new THREE.Group();acrG.position.set(0,28,10);acrG.rotation.x=-Math.PI/2+SL;sc.add(acrG);
 const ACR=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.05,depthWrite:false});
-{const a=new THREE.Mesh(new THREE.PlaneGeometry(70,21.2),ACR);acrG.add(a)}
-panel('s1',17.4,7.4,acrG,-24.5,6.2,.05,0,'lab_src4');
-panel('s2',18,5,acrG,23.5,7,.05,0,'lab_q');
-panel('s3',18.2,4.1,acrG,0,-7.6,.05,0,'lab_op');
+{const a=new THREE.Mesh(new THREE.PlaneGeometry(71,27.2),ACR);acrG.add(a)}
+panel('s1',17.4,7.4,acrG,-24.5,7.6,.05,0,'lab_src4');
+panel('s2',18,5,acrG,23.5,8.4,.05,0,'lab_q');
+panel('s3',18.2,4.1,acrG,-8,-9.6,.05,0,'lab_op');
 
-/* 上箱櫃體（兩版共用外框，z −22.5～2.5，y 19–67） */
-box(1.5,48,25,-35.25,43,-10);box(1.5,48,25,35.25,43,-10);box(72,1.5,25,0,66.25,-10);box(72,48,1.5,0,43,-21.75);
+/* 上櫃（寬 74、高 47、深 20，z −23～−3，坐在展示盒後段 y32） */
+box(1.5,47,20,-36.25,55.5,-13);box(1.5,47,20,36.25,55.5,-13);box(74,1.5,20,0,78.25,-13);box(74,47,1.5,0,55.5,-22.25);box(74,1.2,20,0,32.6,-13);
 
-/* 全息版：上蓋圖版 1-3 */
-box(69,46,1.2,0,42,1.6,WOOD2,HOLO);
-panel('x13',69,39,HOLO,0,43,2.25);
-/* 手轉版：左膠片（上下兩頁）＋右布捲 */
-box(1.2,46,24,3.5,43,-10,WOOD2,HAND);box(69,1,24,0,19.5,-10,WOOD2,HAND);
+/* 全息版：上蓋圖版 1-3（框 74×47，蓋在櫃子正面） */
+box(74,47,1.2,0,55.5,-2.4,WOOD2,HOLO);
+panel('x13',69,39.4,HOLO,0,54,-1.75);
+/* 手轉版：左膠片（上頁繞過滾筒、下頁平垂）＋右布捲，中隔板距左 44 cm */
+box(1.2,45.5,19,7,55.5,-13,WOOD2,HAND);
 const ROL=new THREE.MeshStandardMaterial({color:0xefe9dc,roughness:.6});
-function roller(x,y,len){const r=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,len,24),ROL);r.rotation.z=Math.PI/2;r.position.set(x,y,-.5);r.castShadow=true;HAND.add(r)}
-panel('film',37,22,HAND,-16,55,.6,0,'film1');roller(-16,66.6-1.4,38);
-panel('film',37,22,HAND,-16,31.5,.6,0,'film2',false);roller(-16,21.3,38);
-panel('cloth',26,35.7,HAND,19.75,43,.6,0,'cloth');roller(19.75,62.4,28);roller(19.75,23.6,28);
-/* 側板：右側兩個把手，左側轉動輪 */
-function handle(y){const s=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,3,12),DARK);s.rotation.z=Math.PI/2;s.position.set(37.5,y,-10);HAND.add(s);
- const k=new THREE.Mesh(new THREE.CylinderGeometry(1,1,4,16),DARK);k.position.set(39,y-1.6,-10);HAND.add(k)}
-handle(55);handle(31.5);
-panel('s5',9.3,1.9,HAND,36.05,62.5,-10,Math.PI/2,'lab_handle');
-panel('s7',7.8,2,HAND,36.05,55,-1.5,Math.PI/2,'lab_bk');
-panel('s7',7.8,2,HAND,36.05,31.5,-1.5,Math.PI/2,'lab_fw',false);
-{const w=new THREE.Mesh(new THREE.CylinderGeometry(5,5,1.4,40),DARK);w.rotation.z=Math.PI/2;w.position.set(-36.7,43,-10);HAND.add(w)}
-panel('s6',7.7,1.8,HAND,-36.05,50.5,-10,-Math.PI/2,'lab_wheel');
+function roller(x,y,z,r,len){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,32),ROL);m.rotation.z=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;HAND.add(m);return m}
+panel('film',39,23.2,HAND,-14.5,44.6,-6.5,0,'film2');roller(-14.5,33.4,-8,1.5,40);
+{const f=panel('film',39,23.2,HAND,-14.5,0,0,0,'film1',false),W=39,H=23.2,S0=13,R=4.3,Y0=57.4,Z0=-6.5;
+ const g=new THREE.PlaneGeometry(W,H,1,32),p=g.attributes.position;
+ const pt=s=>s<S0?[Y0+s,Z0]:[Y0+S0+R*Math.sin((s-S0)/R),Z0-R+R*Math.cos((s-S0)/R)];
+ const c=pt(H*.38);f.position.set(-14.5,c[0],c[1]);
+ for(let i=0;i<p.count;i++){const q=pt(p.getY(i)+H/2);p.setXYZ(i,p.getX(i),q[0]-c[0],q[1]-c[1])}
+ p.needsUpdate=true;g.computeVertexNormals();f.geometry.dispose();f.geometry=g;g.parameters={width:W,height:H};
+ roller(-14.5,Y0+S0,Z0-R,R-.15,40)}
+panel('cloth',27,37.1,HAND,21.6,55.6,-6.5,0,'cloth');roller(21.6,74.2,-9.5,3.2,28);roller(21.6,36.6,-8,1.5,28);
+/* 右側板：上下兩支轉動把手（靠前緣）；左側板：齒輪轉動輪 */
+function crank(y,dz,dy){const g=new THREE.Group();g.position.set(37,y,-7.5);HAND.add(g);
+ const s=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,2.4,16),WOOD2);s.rotation.z=Math.PI/2;s.position.x=1.2;g.add(s);
+ const L=Math.hypot(dz,dy),a=new THREE.Mesh(new THREE.BoxGeometry(1.3,L+3,3.2),WOOD2);a.position.set(2.8,dy/2,dz/2);a.rotation.x=Math.atan2(dz,dy);a.castShadow=true;g.add(a);
+ const k=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,4.5,16),WOOD2);k.rotation.z=Math.PI/2;k.position.set(5.6,dy,dz);k.castShadow=true;g.add(k)}
+crank(73.5,-7,0);crank(37.5,-6,1.5);
+panel('s5',9.3,1.9,HAND,37.05,58,-14.5,Math.PI/2,'lab_handle');
+panel('s7',7.8,2,HAND,37.05,67,-13,Math.PI/2,'lab_bk');
+panel('s7',7.8,2,HAND,37.05,44,-13,Math.PI/2,'lab_fw',false);
+{const sh=new THREE.Shape(),N=10;for(let i=0;i<N*2;i++){const a0=i/(N*2)*Math.PI*2,a1=(i+1)/(N*2)*Math.PI*2,r=i%2?4.2:5;const p0=[r*Math.cos(a0),r*Math.sin(a0)];if(i===0)sh.moveTo(p0[0],p0[1]);else sh.lineTo(p0[0],p0[1]);sh.lineTo(r*Math.cos(a1),r*Math.sin(a1))}
+ const g=new THREE.ExtrudeGeometry(sh,{depth:1.4,bevelEnabled:true,bevelSize:.25,bevelThickness:.25,bevelSegments:2});const w=new THREE.Mesh(g,WOOD2);w.rotation.y=-Math.PI/2;w.position.set(-37,57,-12);w.castShadow=true;HAND.add(w)}
+panel('s6',7.7,1.8,HAND,-37.05,64.2,-16,-Math.PI/2,'lab_wheel');
 
-/* 1-0 前言立牌（立在櫃頂） */
-function stand(id,w,h,parent){const g=new THREE.Group();g.position.set(0,67,-10);parent.add(g);
- const b=new THREE.Group();b.position.y=h/2+1;b.rotation.x=-.08;g.add(b);
+/* 1-0 前言立牌：手轉版立在櫃頂；全息版下緣壓在上蓋框前方約 3 cm */
+function stand(id,w,h,parent,y,z){const g=new THREE.Group();g.position.set(0,y,z);parent.add(g);
+ const b=new THREE.Group();b.position.y=h/2+1;b.rotation.x=-.05;g.add(b);
  box(w+.6,h+.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),b);panel(id,w,h,b,0,0,.02);
  box(14,1.6,8,-w/3,.8,0,WOOD2,g);box(14,1.6,8,w/3,.8,0,WOOD2,g)}
-stand('x10b',71,45,HOLO);stand('x10a',70,38,HAND);
+stand('x10a',70,38,HAND,79,-13);
+{const g=new THREE.Group();g.position.set(0,76+22.5,-.9);HOLO.add(g);box(71.6,45.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),g);panel('x10b',71,45,g,0,0,.02);
+ box(12,1.6,8,-24,79.8,-6.5,WOOD2,HOLO);box(12,1.6,8,24,79.8,-6.5,WOOD2,HOLO)}
 
 /* 狀態 */
 let V='h',DOPEN=1,A={d:1};
@@ -357,5 +370,4 @@ requestAnimationFrame(tick);
 })();
 }
 </script>
-
 </body></html>
