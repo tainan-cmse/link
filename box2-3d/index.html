@@ -189,7 +189,7 @@ rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.outputEncoding=THREE.sRGBEncod
 const sc=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(34,1,1,3000);
 const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.minDistance=40;ctl.maxDistance=520;ctl.maxPolarAngle=Math.PI*.52;
-const HOME={p:new THREE.Vector3(120,140,300),t:new THREE.Vector3(0,68,0)};
+const HOME={p:new THREE.Vector3(120,140,280),t:new THREE.Vector3(0,62,-14)};
 cam.position.copy(HOME.p);ctl.target.copy(HOME.t);
 sc.add(new THREE.HemisphereLight(0xfff8ee,0x8a7a66,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(80,220,160);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
@@ -244,32 +244,50 @@ function flap(side,outer,inner){
 const fL=flap(-1,'p25L1','p25L2'),fR=flap(1,'p25R1','p25R2');
 
 /* middle acrylic case with 2-4 vault model */
-const pink=new THREE.Mesh(new THREE.PlaneGeometry(74,41),new THREE.MeshStandardMaterial({color:0xf0a6a6,roughness:.9}));pink.rotation.x=-Math.PI/2;pink.position.set(0,16.1,0);pink.receiveShadow=true;sc.add(pink);
+const pink=new THREE.Mesh(new THREE.PlaneGeometry(74,41),new THREE.MeshStandardMaterial({color:0xe8838f,roughness:.9}));pink.rotation.x=-Math.PI/2;pink.position.set(0,16.1,0);pink.receiveShadow=true;sc.add(pink);
 const ACR=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.12,roughness:.05,depthWrite:false});
 const acr=box(76,33,.4,0,32.5,21.8,ACR);acr.castShadow=false;acr.raycast=()=>{};
 box(1.5,33,45,-38.25,32.5,0);box(1.5,33,45,38.25,32.5,0);box(75,33,1.5,0,32.5,-21.75);
 [-37.5,37.5].forEach(x=>box(1.5,33,1.5,x,32.5,21.8));
 {const t=box(76,.4,44,0,49.6,0,ACR);t.castShadow=false;t.raycast=()=>{};}box(78,1.2,1.5,0,49.4,21.8);
-(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e7e2';g.fillRect(0,0,64,256);
- for(let y=4;y<256;y+=14)for(let x=4;x<64;x+=12){g.fillStyle=Math.random()<.5?'#c7b58e':'#d8cfba';g.fillRect(x,y,9,11);g.fillStyle='#fff';g.fillRect(x+2,y+2,5,6)}
- const t=new THREE.CanvasTexture(c);const sm=new THREE.MeshStandardMaterial({map:t,roughness:.8});const end=new THREE.MeshStandardMaterial({color:0xf1f0ec,roughness:.6});
- const mats=[sm,sm,end,end,end,end];
- [-20,-11,-2,13,22].forEach((x,i)=>{const s=new THREE.Mesh(new THREE.BoxGeometry(7,22,26),mats);s.position.set(x,27.2,-3);s.castShadow=true;sc.add(s);
-  const w=new THREE.Mesh(new THREE.TorusGeometry(1.6,.35,8,20),new THREE.MeshStandardMaterial({color:0x444444}));w.position.set(x,22,10.3);sc.add(w)});
- const pipe=new THREE.MeshStandardMaterial({color:0xf4f4f4});
- [-14,4,18].forEach(z=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,70,10),pipe);p.rotation.z=Math.PI/2;p.position.set(0,45,z);sc.add(p)});
+(()=>{/* 密集櫃：側面＝灰框深色層板＋黃褐檔案盒；端板＝灰白板、上下透氣孔、中間手輪（照片） */
+ const c=document.createElement('canvas');c.width=512;c.height=416;const g=c.getContext('2d');g.fillStyle='#d9dbdc';g.fillRect(0,0,512,416);
+ for(let r=0;r<6;r++){const y=14+r*66;g.fillStyle='#2b2f36';g.fillRect(10,y,492,58);for(let x=14;x<498;){const w=9+Math.random()*4;g.fillStyle=['#d8b25a','#c9a24c','#e0c070','#b8954a'][Math.random()*4|0];g.fillRect(x,y+10,w-1.5,46);if(Math.random()<.5){g.fillStyle=['#3a6ea5','#b33','#3a8a4a'][Math.random()*3|0];g.fillRect(x+2,y+16,w-5,5)}x+=w}}
+ for(let x=10;x<512;x+=122){g.fillStyle='#c9cbcd';g.fillRect(x-4,0,8,416)}
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const sm=new THREE.MeshStandardMaterial({map:t,roughness:.8});
+ const ce=document.createElement('canvas');ce.width=128;ce.height=416;const e=ce.getContext('2d');e.fillStyle='#e4e5e3';e.fillRect(0,0,128,416);e.strokeStyle='#b9bbbb';e.lineWidth=3;
+ [[8,8,112,120],[8,288,112,120]].forEach(([x,y,w,h])=>{e.strokeRect(x,y,w,h);e.fillStyle='#9a9c9c';for(let yy=y+10;yy<y+h-6;yy+=9)for(let xx=x+10;xx<x+w-6;xx+=9){e.beginPath();e.arc(xx,yy,2,0,7);e.fill()}});
+ e.strokeRect(8,136,112,144);
+ const te=new THREE.CanvasTexture(ce);te.encoding=THREE.sRGBEncoding;const end=new THREE.MeshStandardMaterial({map:te,roughness:.6});const plain=new THREE.MeshStandardMaterial({color:0xe4e5e3,roughness:.6});
+ const mats=[sm,sm,plain,plain,end,end];
+ [-15.5,-4,3,12.3,19.3].forEach((x,i)=>{const s=new THREE.Mesh(new THREE.BoxGeometry(7,22,26),mats);s.position.set(x,27.2,-3);s.castShadow=true;sc.add(s);
+  const HW=new THREE.MeshStandardMaterial({color:0x2e2e2e,roughness:.5});const w=new THREE.Mesh(new THREE.TorusGeometry(2.2,.3,8,24),HW);w.position.set(x,27.2,10.4);sc.add(w);[0,2.09,4.19].forEach(a=>{const sp=new THREE.Mesh(new THREE.BoxGeometry(.3,2.2,.3),HW);sp.position.set(x+Math.sin(a)*1.1,27.2+Math.cos(a)*1.1,10.4);sp.rotation.z=-a;sc.add(sp)})});
+ /* 天花板：白色壓克力格架＋紅色消防灑水管與灑水頭（照片） */
+ const WH=new THREE.MeshStandardMaterial({color:0xf6f6f4,roughness:.4,transparent:true,opacity:.85}),RED=new THREE.MeshStandardMaterial({color:0xd83a3a,roughness:.5});
+ [-15,0,15].forEach(z=>box(72,.8,1.2,0,47.6,z,WH));[-30,-10,10,30].forEach(x=>box(1.2,.8,40,x,47.2,0,WH));
+ [-7,9].forEach(z=>box(70,.7,.7,0,46.2,z,RED));[-22,4,24].forEach(x=>box(.7,.7,38,x,45.6,0,RED));
+ [[-22,-7],[4,-7],[24,-7],[-22,9],[4,9],[24,9]].forEach(([x,z])=>{box(.5,2.2,.5,x,44.3,z,RED);const h=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.4,.5,14),WH);h.position.set(x,43,z);sc.add(h)});
+ /* 小人偶、推車、滅火器 */
+ const fig=new THREE.Group();fig.position.set(-25,16.2,12);sc.add(fig);
+ box(1.4,3.2,.9,0,3.6,0,new THREE.MeshStandardMaterial({color:0xf2f2f2}),fig);box(1.2,2,.8,0,1,0,new THREE.MeshStandardMaterial({color:0x3a4a6a}),fig);
+ {const hd=new THREE.Mesh(new THREE.SphereGeometry(.65,12,10),new THREE.MeshStandardMaterial({color:0xe8c4a0}));hd.position.y=5.8;fig.add(hd)}
+ box(4,.3,3,-31,19,10,new THREE.MeshStandardMaterial({color:0xcfd3d6,metalness:.5}));box(.3,5,3,-33,21.2,10,new THREE.MeshStandardMaterial({color:0xcfd3d6,metalness:.5}));
+ [[-34,17],[32,15]].forEach(([x,z])=>{const e=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,2.6,12),RED);e.position.set(x,17.5,z);sc.add(e)});
  const v=label('2-4 庫房模型');v.scale.set(14,3.5,1);v.position.set(-37,47,21);sc.add(v)})();
 
 /* upper cabinet */
-box(78,1.5,25,0,51.2,-10);box(78,1.5,25,0,99.2,-10);box(1.5,48,25,-38.2,75,-10);box(1.5,48,25,38.2,75,-10);box(78,48,1.5,0,75,-21.8);
-const cabPh=new THREE.Mesh(new THREE.PlaneGeometry(75,38.3),new THREE.MeshStandardMaterial({map:tex('ph_cab.jpg'),roughness:.9}));cabPh.position.set(0,71,-21);sc.add(cabPh);
-box(78,10,1.5,0,94.5,1.6);
-panel('p21',68,9,sc,0,94.5,2.4,0,'p21','2-1');
-box(78,3,1.5,0,52.5,1.6);
+/* 依現場照片（正面、側面、俯視）：上箱以後緣鉸鏈掀開，立在下箱（抽屜＋庫房模型櫃）正後方，櫃底與模型櫃頂同高；模型櫃頂的壓克力蓋整片露出 */
+const CAB=new THREE.Group();CAB.position.z=-24.6;sc.add(CAB);
+box(78,1.5,25,0,51.2,-10,WOOD,CAB);box(78,1.5,25,0,99.2,-10,WOOD,CAB);box(1.5,48,25,-38.2,75,-10,WOOD,CAB);box(1.5,48,25,38.2,75,-10,WOOD,CAB);box(78,48,1.5,0,75,-21.8,WOOD,CAB);
+{const MET=new THREE.MeshStandardMaterial({color:0xb9b9b9,metalness:.8,roughness:.35});[-26,0,26].forEach(x=>{box(9,.25,2.4,x,50.35,-23.4,MET)});}
+const cabPh=new THREE.Mesh(new THREE.PlaneGeometry(75,38.3),new THREE.MeshStandardMaterial({map:tex('ph_cab.jpg'),roughness:.9}));cabPh.position.set(0,71,-21);CAB.add(cabPh);
+box(78,10,1.5,0,94.5,1.6,WOOD,CAB);
+panel('p21',68,9,CAB,0,94.5,2.4,0,'p21','2-1');
+box(78,3,1.5,0,52.5,1.6,WOOD,CAB);
 
 /* wings */
 function wing(side){
- const g=new THREE.Group();g.position.set(side*39,50.5,2.5);sc.add(g);
+ const g=new THREE.Group();g.position.set(side*39,50.5,2.5);CAB.add(g);
  const X=v=>side*v;
  box(39,1.2,12,X(19.5),.6,-6,WOOD,g);box(39,1.2,12,X(19.5),48.9,-6,WOOD,g);box(1.2,49.5,12,X(38.4),24.75,-6,WOOD,g);box(1.2,49.5,12,X(.6),24.75,-6,WOOD,g);box(39,49.5,1.2,X(19.5),24.75,-11.4,WOOD,g);
  return g}
@@ -290,7 +308,7 @@ const knob=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,2,20),new THREE.Mes
 
 /* 2-0 */
 /* 依現場照片：2-0 固定在上櫃背板後方，下緣約 5 cm 藏在櫃頂後面 */
-const sg=new THREE.Group();sg.position.set(0,95,-23.2);sc.add(sg);
+const sg=new THREE.Group();sg.position.set(0,95,-23.2);CAB.add(sg);
 const bd=new THREE.Group();bd.position.y=20;sg.add(bd);
 box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),bd);
 {const m=panel('p20',70,40,bd,0,0,.02);m.children[0].position.z=3}
