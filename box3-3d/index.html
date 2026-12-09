@@ -124,7 +124,7 @@ const ITEMS=[
  {id:'s4',c:'3-5 ④',t:'透明推片 第 4 層｜嵌折、隔補',s:'約 33.5 × 42 cm｜透明片',pg:'p.17（修正對照 p.19–20）',g:'推片由上到下為第 1～5 層，點選的那一層會抬起來。'},
  {id:'s5',c:'3-5 ⑤',t:'透明推片 第 5 層｜小托、方裁',s:'約 33.5 × 42 cm｜透明片',pg:'p.18（修正對照 p.19–20）',g:'推片由上到下為第 1～5 層，點選的那一層會抬起來。'},
  {id:'x36',c:'3-6',t:'圖解三眼綴訂法｜動動手綴訂！',s:'50 × 30 cm｜PVC',pg:'p.21',d:1,g:'放在抽屜內，擺法依現場照片。'},
- {id:'a36',c:'3-6',t:'附件｜綴訂練習用：憲法封面、紙紋',s:'A4 × 2',pg:'p.22',d:1,g:'練習用紙在抽屜內，模型未擺放。'}
+ {id:'a36',c:'3-6',t:'附件｜綴訂練習用：憲法封面、紙紋',s:'A4 × 2',pg:'p.22',d:1,g:'三眼綴訂體驗組在抽屜內：3D 列印練習板＋練習本（憲法封面）＋線、針。'}
 ];
 const IMG={tz:'tz',s1:'s1',s2:'s2',s3:'s3',s4:'s4',s5:'s5'};
 const BY=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
@@ -224,13 +224,22 @@ function panel(id,w,h,parent,x,y,z,ry,file,lab){
  return m}
 function flat(id,w,h,parent,x,y,z,rz,file,lab){const m=panel(id,w,h,parent,x,y,z,0,file,lab);m.rotation.x=-Math.PI/2;m.rotation.z=rz||0;return m}
 const HL=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0xd71f1f}));HL.visible=false;sc.add(HL);
-/* 主箱：x −37～37，z −24～24，y 0–26；抽屜 y 2–15 */
+/* 主箱：x −37～37，z −24～24，y 0–26；抽屜 y 1–18（ewen 12-10「這邊要大一點」：加高、拉出 40） */
 box(74,26,48,0,13,0);
 const drawer=new THREE.Group();sc.add(drawer);
-box(68,1,42,0,2.5,0,WOOD2,drawer);box(1,11,42,-33.5,7.5,0,WOOD2,drawer);box(1,11,42,33.5,7.5,0,WOOD2,drawer);box(68,11,1,0,7.5,-20.5,WOOD2,drawer);
-box(72,13,1.6,0,8.5,24.8,WOOD,drawer);box(14,2,1.6,0,8.5,26.4,WOOD2,drawer);
-flat('x36',50,30,drawer,8,3.1,-2,0);
-flat('h33c',29.7,21,drawer,-17,3.6,4,.06);
+box(68,1,42,0,1.5,0,WOOD2,drawer);box(1,15,42,-33.5,8.5,0,WOOD2,drawer);box(1,15,42,33.5,8.5,0,WOOD2,drawer);box(68,15,1,0,8.5,-20.5,WOOD2,drawer);
+box(72,17,1.6,0,9.5,24.8,WOOD,drawer);box(14,2,1.6,0,10,26.4,WOOD2,drawer);
+flat('x36',50,30,drawer,8,2.1,-5.5,0);
+flat('h33c',29.7,21,drawer,17,2.7,9.5,-.05);
+/* 三眼綴訂體驗組（ewen 12-10「裡面有放三眼綴訂的體驗」）：3D 列印練習板 23.5×17×3＋練習本（憲法封面）＋線軸、針 */
+{const PL=new THREE.MeshStandardMaterial({color:0xd9d6cf,roughness:.7});
+ box(23.5,3,17,-19,3.6,8,PL,drawer);
+ [-6,0,6].forEach(dz=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.45,16),new THREE.MeshBasicMaterial({color:0x2b2b2b}));h.rotation.x=-Math.PI/2;h.position.set(-27.5,5.12,8+dz);drawer.add(h)});
+ box(14.8,1.6,20,-17.6,5.9,8,new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}),drawer);
+ const c=flat('a36',14.8,20,drawer,-17.6,6.72,8,0,'cover36',false);
+ const SP=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,3,20),new THREE.MeshStandardMaterial({color:0xf5f1e6,roughness:.6}));SP.position.set(-2,3.6,15);drawer.add(SP);
+ const nd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,6,6),new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.8}));nd.rotation.z=Math.PI/2;nd.rotation.y=.4;nd.position.set(-3,2.4,11);drawer.add(nd);
+ const s=label('3-6 體驗');s.scale.set(.6,.6,1);s.position.set(-7.4,12.3,.08);c.add(s)}
 /* 鎖扣 */
 box(5,6,.8,0,22,24.4,new THREE.MeshStandardMaterial({color:0xb8b8b8,metalness:.8,roughness:.35}));
 /* 頂面：底板＋透明推片＋壓克力上蓋 */
@@ -328,7 +337,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const sp=reduce?1:dt*1.6;
- A.d+=Math.sign(DOPEN-A.d)*Math.min(Math.abs(DOPEN-A.d),sp);drawer.position.z=30*ez(A.d);
+ A.d+=Math.sign(DOPEN-A.d)*Math.min(Math.abs(DOPEN-A.d),sp);drawer.position.z=40*ez(A.d);
  const sk=SL.findIndex(m=>m.userData.id===cur);SL.forEach((m,k)=>{const ty=m.userData.y0+(k===sk?3.5:0),to=sk<0?1:k<sk?.1:k>sk?.3:1;m.position.y+=(ty-m.position.y)*Math.min(1,dt*6);m.material.opacity+=(to-m.material.opacity)*Math.min(1,dt*6)});
  if(F){F.k=Math.min(1,F.k+(reduce?1:dt*1.4));const e=ez(F.k);cam.position.lerpVectors(F.p0,F.p,e);ctl.target.lerpVectors(F.t0,F.t,e);if(F.k>=1)F=null}
  const ms=cur?PICK.filter(x=>x.userData.id===cur&&isShown(x)):[];

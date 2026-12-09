@@ -227,7 +227,8 @@ function panel(id,w,h,parent,x,y,z,ry,file,lab){
 function flat(id,w,h,parent,x,y,z,rz,file,lab){const m=panel(id,w,h,parent,x,y,z,0,file,lab);m.rotation.x=-Math.PI/2;m.rotation.z=rz||0;return m}
 const HL=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1,1)),new THREE.LineBasicMaterial({color:0xd71f1f}));HL.visible=false;sc.add(HL);
 /* 主箱：x −38～38，z −25～25，y 0–28（依現場照片：上層約 15、抽屜約 13）；底層抽屜 y 1–13（4-7 轉盤） */
-box(76,28,50,0,14,0);
+/* 上層是往下凹的槽（ewen 12-10「這邊是往下放的有一個深度」）：四面木牆，槽底約在箱頂下 10 cm，4-4 放在槽底 */
+box(76,18,50,0,9,0);box(76,10,1.5,0,23,24.25);box(76,10,1.5,0,23,-24.25);box(1.5,10,47,-37.25,23,0);box(1.5,10,47,37.25,23,0);
 const drawer=new THREE.Group();sc.add(drawer);
 box(70,1,44,0,1.5,0,WOOD2,drawer);box(1,10,44,-34.5,6,0,WOOD2,drawer);box(1,10,44,34.5,6,0,WOOD2,drawer);box(70,10,1,0,6,-21.5,WOOD2,drawer);
 box(74,12,1.6,0,7,25.8,WOOD,drawer);box(14,2,1.6,0,7,27.4,WOOD2,drawer);
@@ -242,10 +243,10 @@ const H47=new THREE.Group();H47.position.set(35.2,12.2,9.2);drawer.add(H47);
 {const bk=box(49.5,.5,31.5,24.75,-.05,0,new THREE.MeshStandardMaterial({color:0xece6d8}),H47);flat('x47',49.5,31.5,H47,24.75,.25,0,0)}
 [-8,8].forEach(z=>box(1.4,.6,4,0,.1,z,new THREE.MeshStandardMaterial({color:0xb9b9b9,metalness:.8,roughness:.35}),H47));
 /* 上層：4-4 底紙（淺盤） */
-box(76,.8,50,0,28.4,0,WOOD2);
-const P44=panel('x44',69,42.5,sc,0,28.85,2,0);P44.rotation.x=-Math.PI/2;
+box(73,.6,47,0,18.3,0,WOOD2);
+const P44=panel('x44',69,42.5,sc,0,18.65,1,0);P44.rotation.x=-Math.PI/2;
 /* 檔案館齒輪模型 20.2 × 16.8 × 2.4（底紙框線內） */
-{const g=new THREE.Group();g.position.set(-.4,28.85,2-8.2);sc.add(g);
+{const g=new THREE.Group();g.position.set(-.4,18.65,1-8.2);sc.add(g);
  box(20.2,2.4,16.8,0,1.2,0,new THREE.MeshStandardMaterial({color:0xf4f2ec,roughness:.6}),g);
  const dA=flat('dr44',3.6,8,g,-2.3,2.45,-1.2,0,'dr44a');
  flat('dr44',3.6,8,g,2.3,2.45,-1.2,0,'dr44b',false);
