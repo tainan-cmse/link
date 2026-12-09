@@ -240,14 +240,19 @@ const SL=[];
 for(let k=1;k<=5;k++){const m=panel('s'+k,33.5,42,sc,-17.4+(k-1)*.9,26.7+(6-k)*.12,0,0,'s'+k+'.png',false);m.rotation.x=-Math.PI/2;m.material.transparent=true;m.material.depthWrite=false;m.renderOrder=2+(6-k);m.userData.y0=m.position.y;SL.push(m)}
 {const s=label('3-5 推片');s.scale.set(.8,.8,1);s.position.set(1.5,26.9,-19.5);s.rotation.x=-Math.PI/2;sc.add(s)}
 const ACR=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.12,roughness:.05,depthWrite:false});
-{const a=box(72,.4,46,0,31,0,ACR);a.castShadow=false;a.raycast=()=>{}}
+/* 主箱頂面不加壓克力蓋：推片要直接用手推（現場照片） */
 [[-36.4,0,1.2,4.6,48],[36.4,0,1.2,4.6,48]].forEach(([x,z,w,h,d])=>box(w,h,d,x,28.9,z));box(74,4.6,1.2,0,28.9,23.4);
 /* 上蓋（立起，背面鉸鏈）＋ 3-1 */
-box(74,48,2,0,55.5,-23);
-box(72,3,4,0,33,-20.5,WOOD2);
-panel('x31',70,45,sc,0,57,-21.9);
+/* 上蓋是淺木框（深約 10）：以後緣鉸鏈掀開，立在主箱後緣，內面朝前；3-1 嵌在框內 */
+box(74,48,1.5,0,55.5,-33.25);box(1.5,48,10,-36.25,55.5,-29);box(1.5,48,10,36.25,55.5,-29);box(74,1.5,10,0,78.75,-29);box(74,1.5,10,0,32.25,-29);
+{const MET=new THREE.MeshStandardMaterial({color:0xb9b9b9,metalness:.8,roughness:.35});[-24,24].forEach(x=>box(8,.25,2.6,x,31.6,-24.2,MET))}
+panel('x31',70,45,sc,0,55.5,-32.4);
+/* 推片收納槽：箱頂後緣左半，木條隔出細槽（現場照片） */
+for(let i=0;i<5;i++)box(35,4.2,.5,-17.4,28.7,-23.4+i*.9,i%2?WOOD:WOOD2);
+/* 箱側提把 */
+[-1,1].forEach(sd=>box(1.6,2.4,10,sd*37.8,19,0,WOOD2));
 /* 3-0 立牌 */
-{const g=new THREE.Group();g.position.set(0,79.5,-23);sc.add(g);const b=new THREE.Group();b.position.y=21;b.rotation.x=-.05;g.add(b);
+{const g=new THREE.Group();g.position.set(0,79.5,-31.5);sc.add(g);const b=new THREE.Group();b.position.y=21;b.rotation.x=-.05;g.add(b);
  box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),b);panel('x30',70,40,b,0,0,.02);
  box(14,1.6,6,-24,.8,0,WOOD2,g);box(14,1.6,6,24,.8,0,WOOD2,g)}
 /* 左側工具櫃（3-2／3-4） */
