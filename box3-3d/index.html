@@ -270,7 +270,8 @@ for(let i=0;i<5;i++)box(35,4.2,.5,-17.4,28.7,-23.4+i*.9,i%2?WOOD:WOOD2);
  box(26,47,1,0,0,-4,WOOD,g);box(1,47,9,-12.5,0,0,WOOD,g);box(1,47,9,12.5,0,0,WOOD,g);box(26,1,9,0,23,0,WOOD,g);box(26,1,9,0,-23,0,WOOD,g);
  panel('tools',24,45,g,0,0,-3.4,0,'toolph');
  [6.6,-9.2].forEach(y=>box(24,.6,8,0,y,0,WOOD2,g));
- const dr=new THREE.Group();dr.position.set(-13,0,4.5);dr.rotation.y=-2.6;g.add(dr);box(26,47,1,13,0,0,WOOD2,dr)}
+ /* 沒有木門（ewen 12-10）：正面是鎖螺絲的壓克力板 */
+ {const f=box(25,46,.3,0,0,4.4,ACR,g);f.castShadow=false;f.raycast=()=>{};const SC=new THREE.MeshStandardMaterial({color:0xc9b27a,metalness:.8,roughness:.3});[[-11.3,21.3],[11.3,21.3],[-11.3,-21.3],[11.3,-21.3],[-11.3,-6],[11.3,-6]].forEach(([x,y])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.3,12),SC);c.rotation.x=Math.PI/2;c.position.set(x,y,4.6);g.add(c)})}}
 /* 右側：滑軌側拉盒（壓克力蓋）＋捲片機 */
 /* 依現場照片：右側壓克力盒寬約 38、高約 7.5，頂面與箱頂齊平；捲片機木條在盒子後方，與上蓋底同高 */
 /* ewen 12-10：右側小盒裝在滑軌上，從主箱右側拉出（工具照片待 ewen 重拍後更換） */
