@@ -229,17 +229,19 @@ box(74,26,48,0,13,0);
 const drawer=new THREE.Group();sc.add(drawer);
 box(68,1,42,0,1.5,0,WOOD2,drawer);box(1,15,42,-33.5,8.5,0,WOOD2,drawer);box(1,15,42,33.5,8.5,0,WOOD2,drawer);box(68,15,1,0,8.5,-20.5,WOOD2,drawer);
 box(72,17,1.6,0,9.5,24.8,WOOD,drawer);box(14,2,1.6,0,10,26.4,WOOD2,drawer);
-flat('x36',50,30,drawer,8,2.1,-5.5,0);
-flat('h33c',29.7,21,drawer,17,2.7,9.5,-.05);
+/* 抽屜擺法依 ewen 12-11 全景照：左＝百寶袋（封面朝上）、中＝練習板＋憲法練習本、右後＝3-6 圖解＋放大鏡 */
+flat('x36',50,30,drawer,9,2.1,-4,0);
+flat('h33c',14.8,21,drawer,-25.5,2.7,5,.08,'h33f');
 /* 三眼綴訂體驗組（ewen 12-10「裡面有放三眼綴訂的體驗」）：3D 列印練習板 23.5×17×3＋練習本（憲法封面）＋線軸、針 */
 {const PL=new THREE.MeshStandardMaterial({color:0xd9d6cf,roughness:.7});
- box(23.5,3,17,-19,3.6,8,PL,drawer);
- [-6,0,6].forEach(dz=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.45,16),new THREE.MeshBasicMaterial({color:0x2b2b2b}));h.rotation.x=-Math.PI/2;h.position.set(-27.5,5.12,8+dz);drawer.add(h)});
- box(14.8,1.6,20,-17.6,5.9,8,new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}),drawer);
- const c=flat('a36',14.8,20,drawer,-17.6,6.72,8,0,'cover36',false);
- const SP=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,3,20),new THREE.MeshStandardMaterial({color:0xf5f1e6,roughness:.6}));SP.position.set(-2,3.6,15);drawer.add(SP);
- const nd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,6,6),new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.8}));nd.rotation.z=Math.PI/2;nd.rotation.y=.4;nd.position.set(-3,2.4,11);drawer.add(nd);
- const s=label('3-6 體驗');s.scale.set(.6,.6,1);s.position.set(-7.4,12.3,.08);c.add(s)}
+ box(23.5,3,17,-3,3.6,6,PL,drawer);
+ [-6,0,6].forEach(dz=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.45,16),new THREE.MeshBasicMaterial({color:0x2b2b2b}));h.rotation.x=-Math.PI/2;h.position.set(-11.5,5.12,6+dz);drawer.add(h)});
+ box(14.8,1.6,20,-1.6,5.9,6,new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}),drawer);
+ const c=flat('a36',14.8,20,drawer,-1.6,6.72,6,Math.PI,'cover36',false);
+ const SP=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,3,20),new THREE.MeshStandardMaterial({color:0xf5f1e6,roughness:.6}));SP.position.set(26,3.6,15);drawer.add(SP);
+ const nd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,6,6),new THREE.MeshStandardMaterial({color:0xcccccc,metalness:.8}));nd.rotation.z=Math.PI/2;nd.rotation.y=.4;nd.position.set(22,2.4,13);drawer.add(nd);
+ {const MG=new THREE.Group();MG.position.set(18,2.6,2);MG.rotation.y=.5;drawer.add(MG);const BK=new THREE.MeshStandardMaterial({color:0x1d1d1d,roughness:.5});const r=new THREE.Mesh(new THREE.TorusGeometry(2.4,.3,10,32),BK);r.rotation.x=-Math.PI/2;r.position.y=.3;MG.add(r);const l=new THREE.Mesh(new THREE.CircleGeometry(2.2,32),new THREE.MeshPhysicalMaterial({color:0xddeeff,transparent:true,opacity:.35,roughness:.05}));l.rotation.x=-Math.PI/2;l.position.y=.32;MG.add(l);const hd=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,7,12),BK);hd.rotation.z=Math.PI/2;hd.position.set(5.8,.4,0);MG.add(hd)}
+ const s=label('3-6 體驗');s.scale.set(.6,.6,1);s.position.set(7.4,-12.3,.08);s.rotation.z=Math.PI;c.add(s)}
 /* 鎖扣 */
 box(5,6,.8,0,22,24.4,new THREE.MeshStandardMaterial({color:0xb8b8b8,metalness:.8,roughness:.35}));
 /* 頂面：底板＋透明推片＋壓克力上蓋 */
@@ -283,22 +285,23 @@ box(33,1,45,54,19.75,0,WOOD,TRY);box(33,7.5,1,54,23,-22,WOOD,TRY);box(33,7.5,1,5
 {const RM=new THREE.MeshStandardMaterial({color:0xaab0b4,metalness:.85,roughness:.3});[-22.8,22.8].forEach(z=>{box(33,1.6,.5,54,22.5,z,RM,TRY);box(38,1.8,.4,19,22.5,z+(z<0?-.45:.45),RM)})}
 /* 捲片機木條：側拉盒變深後移到主箱後方，固定在上蓋右側 */
 box(52,1.5,10,63,31.9,-29);{const br=box(1.2,10,1.2,44,27,-29,WOOD2);br.rotation.z=-.6}
-const REEL=new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:.5});
-function reel(x){const g=new THREE.Group();g.position.set(x,55,-30.5);sc.add(g);
+const REEL=new THREE.MeshStandardMaterial({color:0x050404,roughness:.9});
+function reel(x){const g=new THREE.Group();g.position.set(x,48,-30.5);sc.add(g);
  const sh=new THREE.Shape();sh.absarc(0,0,9,0,Math.PI*2,false);
  [[0,0,1.4],...[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3)*5,Math.sin(i*Math.PI/3)*5,2.1])].forEach(([hx,hy,r])=>{const h=new THREE.Path();h.absarc(hx,hy,r,0,Math.PI*2,true);sh.holes.push(h)});
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false,curveSegments:32}),REEL);m.position.z=-.6;m.castShadow=true;g.add(m);
  const ax=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,6,12),new THREE.MeshStandardMaterial({color:0x777777,metalness:.6}));ax.rotation.x=Math.PI/2;ax.position.z=-2.5;g.add(ax);
- box(1.2,22.4,1.2,0,-11.2,-3,WOOD2,g);
+ /* 梯形木座：捲輪坐在上面，立牌貼在木座正面（ewen 12-11 照片） */
+ {const t=new THREE.Shape();t.moveTo(-7.5,-15.4);t.lineTo(7.5,-15.4);t.lineTo(2.2,0);t.lineTo(-2.2,0);t.lineTo(-7.5,-15.4);const st=new THREE.Mesh(new THREE.ExtrudeGeometry(t,{depth:2,bevelEnabled:false}),WOOD2);st.position.z=-3;st.castShadow=true;g.add(st)}
  const hd=box(11,1.6,1.6,-3,1.5,1.4,WOOD2,g);hd.rotation.z=.35;return g}
-reel(55);reel(80);
+reel(54);reel(77);
 /* 梯形立牌兩面（各放在一個捲輪下） */
-function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,38.1,-25.5);m.userData.id='tz';sc.add(m);PICK.push(m);
+function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,38.1,-30.95);m.renderOrder=3;m.userData.id='tz';sc.add(m);PICK.push(m);
  if(lab){const s=label('3-1 附件');s.scale.set(.6,.6,1);s.position.set(-6.5,7.7,.08);m.add(s)}
  const bk=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshStandardMaterial({color:0xe9dcc3,side:THREE.BackSide}));m.add(bk)}
-trap('tz1.png',55,true);trap('tz2.png',80,false);
+trap('tz1.png',54,true);trap('tz2.png',77,false);
 /* 膠卷條：兩捲輪上緣之間 */
-{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(24,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(67.5,64,-30.5);m.userData.id='strip';sc.add(m);PICK.push(m);
+{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(23,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(65.5,57.2,-30.5);m.userData.id='strip';sc.add(m);PICK.push(m);
  const s=label('3-1 膠卷條');s.scale.set(.6,.6,1);s.position.set(-12,4.4,.08);m.add(s)}
 
 /* 狀態 */
