@@ -266,22 +266,24 @@ for(let i=0;i<5;i++)box(35,4.2,.5,-17.4,28.7,-23.4+i*.9,i%2?WOOD:WOOD2);
  box(14,1.6,6,-24,.8,0,WOOD2,g);box(14,1.6,6,24,.8,0,WOOD2,g)}
 /* 左側工具櫃（3-2／3-4） */
 /* 依現場照片：寬約 22、高與上蓋同高（約 47），貼在上蓋左側，底在箱頂高度 */
-{const g=new THREE.Group();g.position.set(-48.6,55,-17.5);sc.add(g);
- box(22,47,1,0,0,-4,WOOD,g);box(1,47,9,-10.5,0,0,WOOD,g);box(1,47,9,10.5,0,0,WOOD,g);box(22,1,9,0,23,0,WOOD,g);box(22,1,9,0,-23,0,WOOD,g);
- panel('tools',20,45,g,0,0,-3.4,0,'toolph');
- [8.5,-6.2].forEach(y=>box(20,.6,8,0,y,0,WOOD2,g));
- const dr=new THREE.Group();dr.position.set(-11,0,4.5);dr.rotation.y=-2.6;g.add(dr);box(22,47,1,11,0,0,WOOD2,dr)}
+{const g=new THREE.Group();g.position.set(-50.6,55,-17.5);sc.add(g);
+ box(26,47,1,0,0,-4,WOOD,g);box(1,47,9,-12.5,0,0,WOOD,g);box(1,47,9,12.5,0,0,WOOD,g);box(26,1,9,0,23,0,WOOD,g);box(26,1,9,0,-23,0,WOOD,g);
+ panel('tools',24,45,g,0,0,-3.4,0,'toolph');
+ [6.6,-9.2].forEach(y=>box(24,.6,8,0,y,0,WOOD2,g));
+ const dr=new THREE.Group();dr.position.set(-13,0,4.5);dr.rotation.y=-2.6;g.add(dr);box(26,47,1,13,0,0,WOOD2,dr)}
 /* 右側：滑軌側拉盒（壓克力蓋）＋捲片機 */
 /* 依現場照片：右側壓克力盒寬約 38、高約 7.5，頂面與箱頂齊平；捲片機木條在盒子後方，與上蓋底同高 */
 /* ewen 12-10：右側小盒裝在滑軌上，從主箱右側拉出（工具照片待 ewen 重拍後更換） */
 const TRY=new THREE.Group();sc.add(TRY);
-box(38,1,26,56,19.75,4,WOOD,TRY);box(38,7.5,1,56,23,-8.5,WOOD,TRY);box(38,7.5,1,56,23,16.5,WOOD,TRY);box(1,7.5,26,74.5,23,4,WOOD,TRY);box(1,7.5,26,37.5,23,4,WOOD,TRY);
-{const f=new THREE.Mesh(new THREE.PlaneGeometry(36,24),new THREE.MeshStandardMaterial({map:tex('tray.jpg'),roughness:.8}));f.rotation.x=-Math.PI/2;f.position.set(56,20.3,4);f.receiveShadow=true;TRY.add(f)}
-{const a=box(37,.4,25,56,26.9,4,ACR,TRY);a.castShadow=false;a.raycast=()=>{}}
-{const RM=new THREE.MeshStandardMaterial({color:0xaab0b4,metalness:.85,roughness:.3});[-9.3,17.3].forEach(z=>{box(38,1.6,.5,56,22.5,z,RM,TRY);box(38,1.8,.4,19,22.5,z+(z<0?-.45:.45),RM)})}
-box(50,1.5,12,64,31.9,-17);box(3,12,3,41,25.2,-17,WOOD2);box(3,12,3,86,25.2,-17,WOOD2);
+/* 依 ewen 12-10 補拍：寬約 33、深約 45，內分三格（後：小麥澱粉・甲基纖維素；中：各式刷具；前：噴壺・針錐・沙包紙鎮・抹刀骨刀） */
+box(33,1,45,54,19.75,0,WOOD,TRY);box(33,7.5,1,54,23,-22,WOOD,TRY);box(33,7.5,1,54,23,22,WOOD,TRY);box(1,7.5,45,70,23,0,WOOD,TRY);box(1,7.5,45,38,23,0,WOOD,TRY);
+{const f=new THREE.Mesh(new THREE.PlaneGeometry(31,43),new THREE.MeshStandardMaterial({map:tex('tray.jpg'),roughness:.8}));f.rotation.x=-Math.PI/2;f.position.set(54,20.3,0);f.receiveShadow=true;TRY.add(f)}
+{const a=box(32,.4,44,54,26.9,0,ACR,TRY);a.castShadow=false;a.raycast=()=>{}}
+{const RM=new THREE.MeshStandardMaterial({color:0xaab0b4,metalness:.85,roughness:.3});[-22.8,22.8].forEach(z=>{box(33,1.6,.5,54,22.5,z,RM,TRY);box(38,1.8,.4,19,22.5,z+(z<0?-.45:.45),RM)})}
+/* 捲片機木條：側拉盒變深後移到主箱後方，固定在上蓋右側 */
+box(52,1.5,10,63,31.9,-29);{const br=box(1.2,10,1.2,44,27,-29,WOOD2);br.rotation.z=-.6}
 const REEL=new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:.5});
-function reel(x){const g=new THREE.Group();g.position.set(x,55,-18.5);sc.add(g);
+function reel(x){const g=new THREE.Group();g.position.set(x,55,-30.5);sc.add(g);
  const sh=new THREE.Shape();sh.absarc(0,0,9,0,Math.PI*2,false);
  [[0,0,1.4],...[0,1,2,3,4,5].map(i=>[Math.cos(i*Math.PI/3)*5,Math.sin(i*Math.PI/3)*5,2.1])].forEach(([hx,hy,r])=>{const h=new THREE.Path();h.absarc(hx,hy,r,0,Math.PI*2,true);sh.holes.push(h)});
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false,curveSegments:32}),REEL);m.position.z=-.6;m.castShadow=true;g.add(m);
@@ -290,12 +292,12 @@ function reel(x){const g=new THREE.Group();g.position.set(x,55,-18.5);sc.add(g);
  const hd=box(11,1.6,1.6,-3,1.5,1.4,WOOD2,g);hd.rotation.z=.35;return g}
 reel(55);reel(80);
 /* 梯形立牌兩面（各放在一個捲輪下） */
-function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,38.1,-13);m.userData.id='tz';sc.add(m);PICK.push(m);
+function trap(file,x,lab){const m=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshBasicMaterial({map:tex(file),transparent:true,toneMapped:false}));m.position.set(x,38.1,-25.5);m.userData.id='tz';sc.add(m);PICK.push(m);
  if(lab){const s=label('3-1 附件');s.scale.set(.6,.6,1);s.position.set(-6.5,7.7,.08);m.add(s)}
  const bk=new THREE.Mesh(new THREE.PlaneGeometry(13,10.7),new THREE.MeshStandardMaterial({color:0xe9dcc3,side:THREE.BackSide}));m.add(bk)}
 trap('tz1.png',55,true);trap('tz2.png',80,false);
 /* 膠卷條：兩捲輪上緣之間 */
-{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(24,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(67.5,64,-18.5);m.userData.id='strip';sc.add(m);PICK.push(m);
+{const t=tex('strip.jpg');const m=new THREE.Mesh(new THREE.PlaneGeometry(24,1.8),new THREE.MeshBasicMaterial({map:t,toneMapped:false,side:THREE.DoubleSide}));m.position.set(67.5,64,-30.5);m.userData.id='strip';sc.add(m);PICK.push(m);
  const s=label('3-1 膠卷條');s.scale.set(.6,.6,1);s.position.set(-12,4.4,.08);m.add(s)}
 
 /* 狀態 */
@@ -340,7 +342,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const sp=reduce?1:dt*1.6;
- A.d+=Math.sign(DOPEN-A.d)*Math.min(Math.abs(DOPEN-A.d),sp);drawer.position.z=40*ez(A.d);TRY.position.x=-37.6*(1-ez(A.d));
+ A.d+=Math.sign(DOPEN-A.d)*Math.min(Math.abs(DOPEN-A.d),sp);drawer.position.z=40*ez(A.d);TRY.position.x=-33.6*(1-ez(A.d));
  const sk=SL.findIndex(m=>m.userData.id===cur);SL.forEach((m,k)=>{const ty=m.userData.y0+(k===sk?3.5:0),to=sk<0?1:k<sk?.1:k>sk?.3:1;m.position.y+=(ty-m.position.y)*Math.min(1,dt*6);m.material.opacity+=(to-m.material.opacity)*Math.min(1,dt*6)});
  if(F){F.k=Math.min(1,F.k+(reduce?1:dt*1.4));const e=ez(F.k);cam.position.lerpVectors(F.p0,F.p,e);ctl.target.lerpVectors(F.t0,F.t,e);if(F.k>=1)F=null}
  const ms=cur?PICK.filter(x=>x.userData.id===cur&&isShown(x)):[];
