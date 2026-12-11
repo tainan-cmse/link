@@ -234,8 +234,9 @@ flat('x36',50,30,drawer,9,2.1,-4,0);
 flat('h33c',14.8,21,drawer,-25.5,2.7,5,.08,'h33f');
 /* 三眼綴訂體驗組（ewen 12-10「裡面有放三眼綴訂的體驗」）：3D 列印練習板 23.5×17×3＋練習本（憲法封面）＋線軸、針 */
 {const PL=new THREE.MeshStandardMaterial({color:0xd9d6cf,roughness:.7});
- box(23.5,3,17,-3,3.6,6,PL,drawer);
- [-6,0,6].forEach(dz=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.45,16),new THREE.MeshBasicMaterial({color:0x2b2b2b}));h.rotation.x=-Math.PI/2;h.position.set(-11.5,5.12,6+dz);drawer.add(h)});
+ /* 練習板直放（17 × 23.5），練習本置中壓在板上；直排書右側裝訂，三孔與板孔對齊 */
+ box(17,3,23.5,-3,3.6,6,PL,drawer);
+ [-6.5,0,6.5].forEach(dz=>{const h=new THREE.Mesh(new THREE.CircleGeometry(.4,16),new THREE.MeshBasicMaterial({color:0x0a0a0a}));h.rotation.x=-Math.PI/2;h.position.set(3.1,6.74,6+dz);drawer.add(h)});
  box(14.8,1.6,20,-1.6,5.9,6,new THREE.MeshStandardMaterial({color:0xf3ecdc,roughness:.9}),drawer);
  const c=flat('a36',14.8,20,drawer,-1.6,6.72,6,Math.PI,'cover36',false);
  const SP=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,3,20),new THREE.MeshStandardMaterial({color:0xf5f1e6,roughness:.6}));SP.position.set(26,3.6,15);drawer.add(SP);
