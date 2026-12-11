@@ -72,6 +72,7 @@ textarea{width:100%;min-height:84px;font:16px/1.5 "Noto Sans TC",sans-serif;padd
   <div class="top">
    <span class="tag">箱四 應用｜3D 校稿</span>
    <button class="btn" id="drw" aria-pressed="true">抽屜：開</button>
+   <button class="btn" id="sdr" aria-pressed="true">側門：開</button>
    <button class="btn" id="lay">掃描框：主圖版</button>
    <button class="btn" id="home">重設視角</button>
    <button class="btn" id="lbl" aria-pressed="true">編號</button>
@@ -116,8 +117,8 @@ const ITEMS=[
  {id:'l41',c:'4-1',t:'華麗轉身｜四張檔案圖層',s:'各約 47 × 48.5 cm',pg:'p.7',g:'點這項或按「掃描框」按鈕，可在窗口輪流看圖層 1～4。'},
  {id:'k41L',c:'4-1',t:'掃描框左側貼紙｜移動掃描燈條，看看每一片檔案',s:'6 × 20 cm（直式）',pg:'p.26–27'},
  {id:'k41R',c:'4-1',t:'掃描框右側｜互動步驟貼紙（草稿）',s:'6 × 20 cm（直式）',pg:'p.8',g:'步驟文字是草稿，請館方確認。'},
- {id:'x42',c:'4-2',t:'檔案數位化後的格式｜分身設定＋翻翻卡',s:'29.5 × 12 cm（直式）｜PVC',pg:'p.9',g:'放在掃描框左側面為推測位置，請以實際箱體為準。'},
- {id:'x43',c:'4-3',t:'數位化的重要性｜分身之重',s:'13.6 × 30.6 cm｜PVC',pg:'p.10',g:'放在掃描框右側面為推測位置，請以實際箱體為準。'},
+ {id:'x42',c:'4-2',t:'檔案數位化後的格式｜分身設定＋翻翻卡',s:'29.5 × 12 cm（直式）｜PVC',pg:'p.9',g:'貼在掃描框左側小門外面（小門可打開，打開後朝前）。'},
+ {id:'x43',c:'4-3',t:'數位化的重要性｜分身之重',s:'13.6 × 30.6 cm｜PVC',pg:'p.10',g:'貼在掃描框右側小門外面（小門可打開，打開後朝前）。'},
  {id:'x44',c:'4-4',t:'如何申請檔案應用（底紙）',s:'69 × 42.5 cm｜PVC',pg:'p.11（修正對照 p.12–13）',g:'平放在箱體上層；檔案館齒輪模型放在底紙的框線內。'},
  {id:'ph44',c:'4-4',t:'檔案館立體模型｜照片外觀貼紙',s:'A4（1:1）',pg:'p.14',g:'貼在門後的檔案館模型上，模型未示意。'},
  {id:'kn44',c:'4-4',t:'旋鈕貼紙｜順時鐘轉到 5',s:'5.5 × 2.4 cm（橫式）',pg:'p.15'},
@@ -257,7 +258,7 @@ const P44=panel('x44',69,42.5,sc,0,18.65,1,0);P44.rotation.x=-Math.PI/2;
 /* 鉸鏈在主箱後緣：掃描框前緣對齊主箱背面（z −25），整個框在主箱正後方 */
 const FR=new THREE.Group();FR.position.set(0,28.8,-32);sc.add(FR);
 [-22,22].forEach(x=>box(8,.25,2.6,x,29.2,-25.4,new THREE.MeshStandardMaterial({color:0xb9b9b9,metalness:.8,roughness:.35})));
-box(72,48,1.5,0,24,-6.25,WOOD,FR);box(1.5,48,14,-35.25,24,0,WOOD,FR);box(1.5,48,14,35.25,24,0,WOOD,FR);box(72,1.5,14,0,47.25,0,WOOD,FR);box(72,1.5,14,0,.75,0,WOOD,FR);
+box(72,48,1.5,0,24,-6.25,WOOD,FR);box(72,1.5,14,0,47.25,0,WOOD,FR);box(72,1.5,14,0,.75,0,WOOD,FR);
 box(12,48,1.2,-30,24,6.4,WOOD2,FR);box(12,48,1.2,30,24,6.4,WOOD2,FR);box(48,1,1.2,0,47.5,6.4,WOOD2,FR);box(48,1,1.2,0,.5,6.4,WOOD2,FR);
 const M41=panel('x41',47,47.5,FR,0,24,-5.4);
 const LAY=[1,2,3,4].map(k=>{const m=panel('l41',47,47.5,FR,0,24,-4.6+k*.15,0,'l'+k,k===1?'4-1 圖層':false);m.visible=false;return m});
@@ -265,8 +266,13 @@ const LAY=[1,2,3,4].map(k=>{const m=panel('l41',47,47.5,FR,0,24,-4.6+k*.15,0,'l'
 const bar=box(1.6,46,1.6,0,24,4.4,new THREE.MeshStandardMaterial({color:0xfff6c8,emissive:0xffe58a,emissiveIntensity:.6}),FR);
 panel('k41L',6,20,FR,-30,33,7.05,0,'k41L');
 panel('k41R',6,20,FR,30,33,7.05,0,'k41R');
-panel('x42',12,29.5,FR,-36.05,24,0,-Math.PI/2,'x42');
-panel('x43',13.6,30.6,FR,36.05,24,0,Math.PI/2,'x43');
+/* 左右側＝可打開的小門（鉸鏈在前緣，向外打開後圖版朝前） */
+const SD=[-1,1].map(side=>{const g=new THREE.Group();g.position.set(side*35.25,0,7);FR.add(g);
+ box(1.5,48,14,0,24,-7,WOOD,g);
+ const hm=new THREE.MeshStandardMaterial({color:0xb9b9b9,metalness:.8,roughness:.35});[8,40].forEach(y=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,5,12),hm);c.position.set(side*.2,y,.1);g.add(c)});
+ const k=new THREE.Mesh(new THREE.SphereGeometry(.9,16,12),new THREE.MeshStandardMaterial({color:0x2b2118,roughness:.5}));k.position.set(side*1.6,24,-12.6);g.add(k);
+ if(side<0)panel('x42',12,29.5,g,-.8,24,-7,-Math.PI/2,'x42');else panel('x43',13.6,30.6,g,.8,24,-7,Math.PI/2,'x43');
+ return g});
 /* 4-0 立牌 */
 {const g=new THREE.Group();g.position.set(0,76.8,-38.5);sc.add(g);const b=new THREE.Group();b.position.y=21;b.rotation.x=-.05;g.add(b);
  box(70.6,40.6,.6,0,0,-.35,new THREE.MeshStandardMaterial({color:0xf4f1ea}),b);panel('x40',70,40,b,0,0,.02);
@@ -285,10 +291,12 @@ function tray(side,card,lab){const g=new THREE.Group();g.position.set(side*38,26
 const TL4=tray(-1,'c46',false),TR4=tray(1,'c45',true);
 
 /* 狀態 */
-let DOPEN=1,A={d:1},LV=0;
+let DOPEN=1,A={d:1,s:1},LV=0,SOPEN=1;
 function isShown(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
 function setDrw(o){DOPEN=o;$('#drw').setAttribute('aria-pressed',!!o);$('#drw').textContent='抽屜：'+(o?'開':'關')}
 $('#drw').addEventListener('click',()=>setDrw(DOPEN?0:1));
+function setSd(o){SOPEN=o;$('#sdr').setAttribute('aria-pressed',!!o);$('#sdr').textContent='側門：'+(o?'開':'關')}
+$('#sdr').addEventListener('click',()=>setSd(SOPEN?0:1));
 function setLay(n){LV=n;LAY.forEach((m,k)=>m.visible=k+1===n);$('#lay').textContent='掃描框：'+(n?'圖層 '+n:'主圖版')}
 $('#lay').addEventListener('click',()=>setLay((LV+1)%5));
 setDrw(1);setLay(0);
@@ -306,6 +314,7 @@ function select(id,focus){
  if(id==='l41'&&!LV){setLay(1);ch=true}
  if(id==='x41'&&LV){setLay(0);ch=true}
  if(i.d&&!DOPEN){setDrw(1);ch=true}
+ if((id==='x42'||id==='x43')&&!SOPEN){setSd(1);ch=true}
  if(!focus)return;
  setTimeout(()=>{if(cur===id&&window.innerWidth<=760)document.querySelector('.scroll').scrollTop=0},0);
  setTimeout(()=>{const m=PICK.find(x=>x.userData.id===id&&isShown(x));if(!m)return;
@@ -331,6 +340,7 @@ let last=performance.now();
 function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const sp=reduce?1:dt*1.6;
  A.d+=Math.sign(DOPEN-A.d)*Math.min(Math.abs(DOPEN-A.d),sp);drawer.position.z=42*ez(A.d);H47.rotation.z=Math.PI*.995*(1-ez(Math.min(1,Math.max(0,(A.d-.55)/.45))));bar.position.x=21*Math.sin(now/1400);
+ A.s+=Math.sign(SOPEN-A.s)*Math.min(Math.abs(SOPEN-A.s),sp);SD[0].rotation.y=1.75*ez(A.s);SD[1].rotation.y=-1.75*ez(A.s);
  if(F){F.k=Math.min(1,F.k+(reduce?1:dt*1.4));const e=ez(F.k);cam.position.lerpVectors(F.p0,F.p,e);ctl.target.lerpVectors(F.t0,F.t,e);if(F.k>=1)F=null}
  const ms=cur?PICK.filter(x=>x.userData.id===cur&&isShown(x)):[];
  HLS.forEach((h,k)=>{const m=ms[k];if(!m){h.visible=false;return}h.visible=true;m.updateMatrixWorld();h.matrix.copy(m.matrixWorld);const p=m.geometry.parameters;h.matrix.multiply(new THREE.Matrix4().makeScale(p.width||p.radius*2,p.height||p.radius*2,1).setPosition(0,0,.3))});
