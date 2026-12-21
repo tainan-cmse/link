@@ -81,6 +81,7 @@ footer{margin-top:36px;font-size:13px;color:var(--mut)}
 .top3 .btn{font-size:15px;padding:0 14px}
 @media (max-width:430px){.top3{gap:6px}.top3 .btn{font-size:14px;padding:0 8px;gap:3px}}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:56px;padding:0 22px;font-size:18px;border-radius:999px}
+.opt{font-size:14px;color:var(--mut);white-space:nowrap}
 .hint.sh{margin:-6px 0 10px;font-size:14px}
 .foot{text-align:center;font-size:13px;margin:36px 0 0}
 .foot a{color:var(--mut)}
@@ -442,7 +443,7 @@ function branchView(b) {
   const cnt = n => n ? el('small', {text:`${n} 則`}) : null;
   if (b.id === 'ALL') return el('div', {}, el('div', {class:'szh', text:'各箱注意事項'}), el('p', {class:'hint sh', text:'點選箱子，寫這一箱特別要注意的地方。'}),
     el('div', {class:'pk'}, [1, 2, 3, 4].map(t => el('a', {class:'pick ph4', href:'#b=T' + t}, el('img', {src:`../home/b${t}.webp`, alt:''}), THEME[t].slice(0, 2), cnt(nNotes(['T' + t].concat(unitsOf(t).map(u => u.id))))))));
-  if (b.size === 'T') return el('div', {}, el('div', {class:'szh', text:'個別箱子注意事項'}), el('p', {class:'hint sh', text:'只有其中一個箱子要注意的，點那一個寫。'}),
+  if (b.size === 'T') return el('div', {}, el('div', {class:'szh'}, '個別箱子注意事項 ', el('span', {class:'opt', text:'（沒有不一樣的話可略）'})), el('p', {class:'hint sh', text:'只有其中一個箱子要注意的，點那一個寫。'}),
     ['L', 'S'].map(sz => el('div', {class:'units'}, unitsOf(b.t).filter(u => u.size === sz).map(u => el('a', {class:'pick', href:'#b=' + u.id}, u.code, cnt(nNotes([u.id])))))));
   return null;
 }
