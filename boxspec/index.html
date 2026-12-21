@@ -82,6 +82,18 @@ footer{margin-top:36px;font-size:13px;color:var(--mut)}
 @media (max-width:430px){.top3{gap:6px}.top3 .btn{font-size:14px;padding:0 8px;gap:3px}}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:56px;padding:0 22px;font-size:18px;border-radius:999px}
 .opt{font-size:14px;color:var(--mut);white-space:nowrap}
+details.sec{background:var(--pane);border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;min-height:54px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .n{font-size:13px;color:var(--ok);white-space:nowrap;margin-left:auto}
+details.sec>summary::after{content:"＋";color:var(--mut)}
+details.sec[open]>summary::after{content:"－"}
+.secbody{padding:0 14px 14px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.row3 .f{margin:0}
+.secbody .hint{margin:0 0 8px}
+.secbody .qtxt{min-height:146px;background:var(--bg)}
+.secbody .big{min-height:52px;font-size:17px}
 .hint.sh{margin:-6px 0 10px;font-size:14px}
 .foot{text-align:center;font-size:13px;margin:36px 0 0}
 .foot a{color:var(--mut)}
@@ -415,7 +427,7 @@ function quickNote(boxId, nid) {
       const t = ta.value.trim();
       if (nid) {
         if (!t) { toast('還沒寫內容'); return; }
-        if (t !== val(boxId, 'note.' + nid)) record(boxId, 'note.' + nid, t, '隨手記', '隨手記');
+        if (t !== val(boxId, 'note.' + nid)) record(boxId, 'note.' + nid, t, noteCat(boxId, nid), noteCat(boxId, nid));
       } else {
         if (!t && !files.length && !bigs.length) { toast('先寫幾個字或加一張照片'); return; }
         sendNote(BOX[sel.value], t, files, bigs); toast('記好了');
@@ -428,12 +440,14 @@ function quickNote(boxId, nid) {
       el('div', {class:'acts'}, el('button', {class:'btn', type:'button', onclick:close, text:'取消'}), ok));
   });
 }
-function sendNote(b, t, files, bigs) {
-  const id = uid('n'); sentNow = true;
-  record(b.id, 'note.' + id, t || (files.length ? '（照片）' : '（影片）'), '隨手記', '隨手記');
-  files.forEach((d, i) => record(b.id, `photo.note-${id}.${uid('p')}`, '隨手記', '照片', '隨手記｜照片', {data:d, mime:'image/jpeg', name:`${b.code}_隨手記_${Date.now()}_${i + 1}.jpg`}));
-  bigs.forEach(f => { const k = mediaKind(f); addBig(f, b.id, `photo.note-${id}.${uid(k)}`, '照片', '隨手記' + (k === 'v' ? '｜影片' : '｜檔案'), '隨手記'); });
+function sendNote(b, t, files, bigs, sec) {
+  const id = uid('n'), cat = sec ? sec.cat : '隨手記', item = sec ? sec.title : '隨手記', where = `photo.note-${id}.`; sentNow = true;
+  record(b.id, 'note.' + id, t || (files.length ? '（照片）' : '（影片）'), cat, item);
+  if (sec) record(b.id, 'notec.' + id, sec.cat, cat, item + '｜分類');
+  files.forEach((d, i) => record(b.id, where + uid('p'), item, sec ? cat : '照片', item + '｜照片', {data:d, mime:'image/jpeg', name:`${b.code}_${cat}_${Date.now()}_${i + 1}.jpg`}));
+  bigs.forEach(f => { const k = mediaKind(f); addBig(f, b.id, where + uid(k), sec ? cat : '照片', item + (k === 'v' ? '｜影片' : '｜檔案'), cat); });
 }
+const noteCat = (boxId, nid) => { const c = val(boxId, 'notec.' + nid); return SECS.some(x => x.cat === c) ? c : '隨手記'; };
 
 // ===== 簡單版：共同注意事項 → 箱一到箱四 → 其中一個 =====
 // 每一層都一樣：打字或拍照、送出；下面接著分支
@@ -447,11 +461,48 @@ function branchView(b) {
     ['L', 'S'].map(sz => el('div', {class:'units'}, unitsOf(b.t).filter(u => u.size === sz).map(u => el('a', {class:'pick', href:'#b=' + u.id}, u.code, cnt(nNotes([u.id])))))));
   return null;
 }
+// 每一箱的分項（收合，想到哪一條寫哪一條）；cat 對應試算表的「分類」
+const SECS = [
+  {id:'base', cat:'外觀與搬運', title:'外觀尺寸與搬運', ph:'大約 18 公斤，要兩個人抬\n有輪子，可以鎖住\n打開後最高 95 公分'},
+  {id:'open', cat:'展開順序', title:'展開順序與注意', hint:'從拿出來到可以玩，一行寫一步。', ph:'1 打開兩邊的扣鎖\n2 上箱往後掀到底\n3 抽屜往前拉出來'},
+  {id:'part', cat:'部位', title:'各部位：怎麼互動、要注意什麼', ph:'抽屜：往上抬一下再拉\n搖把：慢慢轉，卡住就停'},
+  {id:'loose', cat:'零件表', title:'外加零件表', hint:'拿得出來、容易不見的都寫：名稱、數量、收在哪裡。', ph:'放大鏡 1 支，放抽屜右邊\n旋鈕 2 個，備品 1 個'},
+  {id:'close', cat:'收闔順序', title:'收闔順序與注意', hint:'從玩完到裝回去，一行寫一步。', ph:'1 零件放回原位\n2 抽屜推到底\n3 上箱慢慢蓋下來'},
+  {id:'qa', cat:'常見問題', title:'常見問題與快速排解', hint:'會遇到什麼狀況、怎麼處理。', ph:'抽屜拉不出來：往上抬一下再拉\n蓋不起來：看抽屜有沒有推到底'},
+  {id:'more', cat:'其他補充', title:'其他補充', hint:'螺絲規格、備品、跟設計圖不同的地方都可以。', ph:'螺絲 M4×12\n備用磁鐵放在抽屜裡'},
+];
+// 各箱有哪些部位，只當提醒
+const PART_HINT = {1:'感應口、取出口、送回口、抽屜', '1H':'全息小門、旋鈕', '1R':'膠片捲軸、布捲、搖把', 2:'密集櫃手輪、左右翻門、軌道棋子、磁鐵換裝、日曆轉盤、抽屜', 3:'膠卷捲軸、搖把、工具櫃、右側壓克力盒、推片、抽屜', 4:'掃描框、左右小門、齒輪門、左右畫架、變身轉盤、抽屜'};
+function partHint(b) {
+  const x = b.t !== 1 ? [] : b.v ? [PART_HINT['1' + b.v]] : [PART_HINT['1H'], PART_HINT['1R']];
+  return '像是上箱、' + [PART_HINT[b.t]].concat(x).join('、') + '。';
+}
+// 個別箱子可以直接填寬深高（進尺寸總表）；同款頁只提醒去哪裡填
+const DIMS = [['w', '寬', '外觀尺寸｜寬（左右）（cm）'], ['d', '深', '外觀尺寸｜深（前後）（cm）'], ['h', '高', '外觀尺寸｜高（闔起來）（cm）']];
+function dims(b) {
+  if (b.size === 'T') return el('p', {class:'hint'}, '重量、怎麼搬寫這裡，寬、深、高填在', el('a', {href:'#table', class:'link', text:'尺寸總表'}), '。');
+  return [el('p', {class:'hint', text:'闔起來的最外圍，單位公分，填完自動存。'}), el('div', {class:'row3'}, DIMS.map(([k, l, item]) => {
+    const key = 'base.' + k, inp = el('input', {type:'text', id:'q-dim-' + k, value:val(b.id, key), inputmode:'decimal', autocomplete:'off'});
+    const save = () => { const v = inp.value.trim(); if (v !== val(b.id, key)) { sentNow = true; record(b.id, key, v, '外觀與搬運', item); } };
+    inp.addEventListener('change', save); inp.addEventListener('blur', save);
+    return el('div', {class:'f'}, el('label', {for:'q-dim-' + k, text:l}), inp);
+  }))];
+}
+const openSec = new Set();
+function secView(b, sec, i) {
+  const k = b.id + '|' + (sec ? sec.id : 'note');
+  const d = el('details', {class:'sec', id:'sec-' + (sec ? sec.id : 'note'), open:openSec.has(k) ? true : null},
+    el('summary', {}, el('span', {text:sec ? '①②③④⑤⑥⑦'[i] + ' ' + sec.title : '隨手記'}), el('span', {class:'n'})),
+    el('div', {class:'secbody'}, sec ? [sec.id === 'base' ? dims(b) : el('p', {class:'hint', text:sec.id === 'part' ? partHint(b) : sec.hint}), composer(b, sec)] : null, el('div', {class:'slist'})));
+  d.addEventListener('toggle', () => { d.open ? openSec.add(k) : openSec.delete(k); });
+  return d;
+}
 let sentNow = false;  // 這次打開有送過東西才顯示「已送出」
 const COMP = {};  // 每一箱還沒送出的照片、影片（文字存在手機的 draft_）
-function quickView(b) {
-  const c = COMP[b.id] || (COMP[b.id] = {files:[], bigs:[], busy:0}), dk = 'draft_' + b.id, common = b.id === 'ALL';
-  const ta = el('textarea', {class:'qtxt', id:'q-txt', 'aria-label':'要記的內容', placeholder:'想到什麼就寫什麼，例如：\n' + (b.size === 'A' ? '打開前要先放平\n上箱要兩個人一起掀\n收的時候抽屜先推到底' : (b.size === 'T' ? '抽屜要先往上抬再拉\n壓克力板容易刮傷\n小零件收在抽屜左邊' : '寬 60、深 40、高 50\n抽屜比別箱緊\n右邊的磁鐵容易掉'))});
+function composer(b, sec) {
+  const ck = b.id + (sec ? '.' + sec.id : ''), c = COMP[ck] || (COMP[ck] = {files:[], bigs:[], busy:0}), dk = 'draft_' + ck;
+  const eg = sec ? sec.ph : b.size === 'A' ? '打開前要先放平\n上箱要兩個人一起掀\n收的時候抽屜先推到底' : b.size === 'T' ? '抽屜要先往上抬再拉\n壓克力板容易刮傷\n小零件收在抽屜左邊' : '寬 60、深 40、高 50\n抽屜比別箱緊\n右邊的磁鐵容易掉';
+  const ta = el('textarea', {class:'qtxt', id:'q-' + (sec ? sec.id : 'txt'), 'aria-label':sec ? sec.title : '要記的內容', placeholder:(sec ? '例如：\n' : '想到什麼就寫什麼，例如：\n') + eg});
   ta.value = LS.get(dk, '');
   ta.addEventListener('input', () => LS.set(dk, ta.value));
   const prev = el('div', {class:'photos'}), send = el('button', {class:'btn y big send', type:'button', text:'送出'});
@@ -473,11 +524,16 @@ function quickView(b) {
   send.addEventListener('click', () => {
     const t = ta.value.trim();
     if (!t && !c.files.length && !c.bigs.length) { toast('先寫幾個字或加一張照片'); return; }
-    sendNote(b, t, c.files, c.bigs);
+    sendNote(b, t, c.files, c.bigs, sec);
+    if (!sec && b.t) openSec.add(b.id + '|note');
     c.files = []; c.bigs = []; ta.value = ''; LS.set(dk, ''); ta.blur(); draw(); drawList(b);
     toast('記好了');
   });
   draw();
+  return [ta, sec ? null : el('p', {class:'hint', text:'不想打字，可以按鍵盤上的麥克風用講的。'}), prev, el('label', {class:'btn big addph'}, '📷 加照片、影片', inp), send];
+}
+function quickView(b) {
+  const common = b.id === 'ALL';
   return el('div', {class:'narrow'},
     common ? [el('h1', {text:'檔案箱使用注意事項'}),
       el('div', {class:'top3'}, el('button', {class:'btn y', type:'button', text:'＋ 想到就記一筆', onclick:() => quickNote('ALL')}), el('a', {class:'btn', href:'#table', text:'📏 尺寸總表'}), el('a', {class:'btn', href:'#notes', text:'🗒 全部隨手記'})),
@@ -486,17 +542,24 @@ function quickView(b) {
         el('div', {class:'head'}, b.t ? el('img', {src:`../home/b${b.t}.webp`, alt:''}) : null,
           b.size === 'T' ? el('div', {}, el('h1', {text:THEME[b.t].slice(0, 2) + '注意事項'}), el('div', {class:'sub', text:'大箱、小箱都要注意的，寫在這裡。'}))
             : el('div', {}, el('h1', {}, el('span', {class:'chip-code', text:b.code})), el('div', {class:'sub', text:b.name})))],
-    ta, el('p', {class:'hint', text:'不想打字，可以按鍵盤上的麥克風用講的。'}),
-    prev, el('label', {class:'btn big addph'}, '📷 加照片、影片', inp),
-    send, el('p', {class:'qnet', id:'net'}),
+    composer(b), el('p', {class:'qnet', id:'net'}),
+    b.t ? [el('div', {class:'szh', text:'分項注意事項'}), el('p', {class:'hint sh', text:'點開想寫的那一條，不用每條都填。'}), SECS.map((x, i) => secView(b, x, i)), secView(b)] : null,
     el('div', {id:'qbranch'}), el('div', {id:'qlist'}),
     common ? el('p', {class:'foot'}, el('a', {href:'../boxspec-full/', text:'詳細填寫版'})) : null);
 }
 function drawList(b) {
   const box = document.getElementById('qlist'); if (!box) return;
   document.getElementById('qbranch').replaceChildren(branchView(b) || '');
-  const ks = keysOf(b.id, 'note.').reverse();
-  box.replaceChildren(...(ks.length ? [el('div', {class:'szh', text:'這裡記過的'}), el('div', {class:'notice'}, ks.map(k => noteItem(b, k, false)))] : []));
+  const ks = keysOf(b.id, 'note.').reverse(), list = a => el('div', {class:a.length ? 'notes' : ''}, a.map(k => noteItem(b, k, false)));
+  if (!b.t) { box.replaceChildren(...(ks.length ? [el('div', {class:'szh', text:'這裡記過的'}), el('div', {class:'notice'}, list(ks))] : [])); return; }
+  DIMS.forEach(([k]) => { const i = document.getElementById('q-dim-' + k); if (i && i !== document.activeElement) i.value = val(b.id, 'base.' + k); });
+  const nd = DIMS.filter(([k]) => val(b.id, 'base.' + k)).length;
+  SECS.concat(null).forEach(sec => {
+    const d = document.getElementById('sec-' + (sec ? sec.id : 'note')), a = ks.filter(k => noteCat(b.id, k.slice(5)) === (sec ? sec.cat : '隨手記'));
+    d.querySelector('.n').textContent = [sec && sec.id === 'base' && nd ? `尺寸 ${nd}/3` : '', a.length ? `${a.length} 則` : ''].filter(Boolean).join('・');
+    d.querySelector('.slist').replaceChildren(a.length || sec ? list(a) : el('p', {class:'hint', text:'上面寫的、用「想到就記」寫的，都會列在這裡。'}));
+    if (openSec.has(b.id + '|' + (sec ? sec.id : 'note'))) d.open = true;
+  });
 }
 
 function noteItem(b, k, showBox) {
@@ -507,10 +570,10 @@ function noteItem(b, k, showBox) {
   const c = val(b.id, 'notec.' + id);
   return el('div', {class:'note'},
     el('div', {class:'meta'}, showBox ? el('a', {href:'#b=' + b.id, class:'chip-code', text:b.code}) : null,
-      `${c ? '【' + c + '】' : ''}${fmtT(FIRST.get(b.id + '|' + k))}${h[0].who && h[0].who !== '未署名' ? '・' + h[0].who : ''}${h.length > 1 ? '・改過' : ''}${r.pending ? (ENDPOINT ? '・等待送出' : '・存在手機') : ''}`),
+      `${c && showBox ? '【' + c + '】' : ''}${fmtT(FIRST.get(b.id + '|' + k))}${h[0].who && h[0].who !== '未署名' ? '・' + h[0].who : ''}${h.length > 1 ? '・改過' : ''}${r.pending ? (ENDPOINT ? '・等待送出' : '・存在手機') : ''}`),
     /^（(照片|影片)）$/.test(r.val) ? null : el('div', {class:'txt', text:r.val}), phs,
     el('div', {class:'ops'}, el('button', {class:'link', type:'button', text:'修改', onclick:() => quickNote(b.id, id)}),
-      el('button', {class:'link', type:'button', text:'刪除', onclick:() => confirmBox('要刪除這一則嗎？', '刪除', () => { record(b.id, k, '', '隨手記', '隨手記'); render(); })})));
+      el('button', {class:'link', type:'button', text:'刪除', onclick:() => confirmBox('要刪除這一則嗎？', '刪除', () => { record(b.id, k, '', noteCat(b.id, id), noteCat(b.id, id)); render(); })})));
 }
 function notesView() {
   const all = [];
