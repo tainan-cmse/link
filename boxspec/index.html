@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<title>檔案箱規格紀錄｜木工填寫</title>
+<title>檔案箱記錄</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,24 @@ details.part .pbody{padding:0 14px 12px}
 .step .ops,.pbody .ops{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:6px}
 .link:disabled{color:var(--mut);text-decoration:none;cursor:default}
 footer{margin-top:36px;font-size:13px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:50;font-size:15px;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
+.narrow{max-width:520px;margin:0 auto}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start}
+.pk .hd{text-align:center;font-size:15px;line-height:1.4}
+.pk .hd img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:var(--pane);border-radius:10px;margin-bottom:4px}
+.pk .col{display:flex;flex-direction:column;gap:8px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:4px 2px;background:var(--pane);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;text-align:center;font-size:16px;line-height:1.3;white-space:nowrap}
+.narrow .note .ops .link{padding:8px 6px 8px 0}
+@media (max-width:359px){.pick{font-size:14px}}
+.pick:hover,.pick:focus-visible{border-color:var(--ink);outline:none}
+.pick small{font-size:12px;color:var(--ok)}
+.pick.wide{margin-top:20px;min-height:58px;font-size:17px}
+.szh{font-size:17px;font-weight:500;margin:18px 0 8px}
+.qtxt{width:100%;min-height:168px;background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:18px;line-height:1.6;resize:vertical;display:block}
+.qtxt:focus{outline:2px solid var(--y);border-color:var(--ink)}
+.big{width:100%;min-height:58px;font-size:18px;border-radius:12px;margin-top:10px}
+.big.send{font-size:20px;min-height:62px}
+.qnet{font-size:14px;color:var(--mut);text-align:center;margin:10px 0 0;min-height:24px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -331,7 +348,7 @@ function status() {
   else if (UPL.some(u => u.state === 'up' || u.state === 'wait')) { cls = 'wait'; t = '影片／檔案上傳中，請不要關掉這頁'; }
   else if (busy) { cls = 'wait'; t = `送出中…（${n} 筆）`; }
   else if (n) { cls = 'wait'; t = net === 'off' ? `網路不穩，${n} 筆等網路恢復會自動送出` : `${n} 筆等待送出`; }
-  else if (net === 'on') { cls = 'on'; t = '已送出，全部存好了'; }
+  else if (net === 'on') { if (/^(pick|quick)$/.test(route().v) && !sentNow) { s.replaceChildren(); return; } cls = 'on'; t = '已送出，全部存好了'; }
   else if (net === 'off') { cls = 'off'; t = '連不上試算表，先存在這支手機'; }
   else { t = '讀取中…'; }
   s.replaceChildren(el('span', {class:'dot ' + cls}), t);
@@ -558,52 +575,14 @@ function askKey(bad) {
       el('div', {class:'acts'}, el('button', {class:'btn pri', type:'button', onclick:ok, text:'確定'})));
   });
 }
-function boxSelect(selId, cur) {
-  const s = el('select', {id:selId});
-  [['大箱', b => b.size === 'L'], ['小箱', b => b.size === 'S'], ['同款共通', b => b.size === 'T'], ['全部共通', b => b.size === 'A']].forEach(([g, f]) => {
-    const og = el('optgroup', {label:g});
-    BOXES.filter(f).forEach(b => og.append(el('option', {value:b.id, selected:b.id === cur ? true : null, text:`${b.code}　${b.name}`})));
-    s.append(og);
-  });
-  return s;
-}
 function quickNote(boxId, nid) {
-  const editing = !!nid;
+  if (!nid) { location.hash = boxId ? 'b=' + boxId : ''; return; }
   modal((box, close) => {
-    const sel = boxSelect('qn-box', boxId || LS.get('lastBox', 'ALL'));
-    if (editing) sel.disabled = true;
-    const ta = el('textarea', {id:'qn-txt', placeholder:'例：大3-2 的右側滑軌比其他箱短，只能拉出 25 cm'});
-    if (editing) ta.value = val(boxId, 'note.' + nid);
-    let ncat = editing ? val(boxId, 'notec.' + nid) : '';
-    const cats = el('div', {class:'chips', role:'group', 'aria-label':'跟什麼有關'}, NOTE_CATS.map(c => el('button', {type:'button', text:c, 'aria-pressed':ncat === c ? 'true' : 'false', onclick:e => {
-      ncat = ncat === c ? '' : c; cats.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.textContent === ncat ? 'true' : 'false'));
-    }})));
-    const files = [], bigs = [];
-    const prev = el('div', {class:'photos'});
-    const inp = mediaInput(async fs => {
-      for (const f of fs) {
-        if (mediaKind(f) === 'p') { try { const d = await shrink(f); files.push(d); prev.append(el('div', {class:'pic'}, el('img', {src:'data:image/jpeg;base64,' + d, alt:'要加的照片'}))); } catch (e) { toast('這張照片讀不出來'); } }
-        else { bigs.push(f); prev.append(el('div', {class:'pic'}, el('div', {class:'tile', text:(mediaKind(f) === 'v' ? '▶ ' : '📄 ') + f.name}))); }
-      }
-    });
-    const send = () => {
-      const t = ta.value.trim();
-      if (!t && !files.length && !bigs.length) { toast('還沒寫內容'); return; }
-      const bid = sel.value, b = BOX[bid], id = nid || uid('n');
-      LS.set('lastBox', bid);
-      record(bid, 'note.' + id, t || '（照片）', '隨手記', ncat ? `隨手記｜${ncat}` : '隨手記');
-      if (ncat !== val(bid, 'notec.' + id)) record(bid, 'notec.' + id, ncat, '隨手記', '隨手記｜分類');
-      files.forEach(d => record(bid, `photo.note-${id}.${uid('p')}`, '隨手記', '照片', '隨手記｜照片', {data:d, mime:'image/jpeg', name:`${b.code}_隨手記_${Date.now()}.jpg`}));
-      bigs.forEach(f => { const k = mediaKind(f); addBig(f, bid, `photo.note-${id}.${uid(k)}`, '照片', '隨手記' + (k === 'v' ? '｜影片' : '｜檔案'), '隨手記'); });
-      close(); toast(ENDPOINT ? '記下來了，正在送出' : '記下來了（先存在這支手機）'); render();
-    };
-    put(box, el('h3', {text:editing ? '修改這則隨手記' : '想到就記一筆'}),
-      el('p', {class:'hint', text:'不用寫得很完整，想到什麼就記，之後還可以補。'}),
-      el('div', {class:'f'}, el('label', {for:'qn-box', text:'是哪一箱的事？'}), sel),
-      el('div', {class:'f'}, el('label', {for:'qn-txt', text:'內容'}), ta),
-      el('div', {class:'f'}, el('div', {class:'lab'}, '跟什麼有關', el('span', {class:'sub', text:'（可以不選）'})), cats),
-      editing ? null : el('div', {class:'f'}, prev, el('label', {class:'btn addph'}, '📷 加照片／影片／圖片', inp)),
-      el('div', {class:'acts'}, el('button', {class:'btn', type:'button', onclick:close, text:'取消'}), el('button', {class:'btn pri', type:'button', onclick:send, text:'記下來'})));
+    const ta = el('textarea', {id:'qn-txt', class:'qtxt', 'aria-label':'內容'});
+    ta.value = val(boxId, 'note.' + nid);
+    const ok = () => { const t = ta.value.trim(); if (!t) { toast('還沒寫內容'); return; } if (t !== val(boxId, 'note.' + nid)) record(boxId, 'note.' + nid, t, '隨手記', '隨手記'); close(); render(); };
+    put(box, el('h3', {text:'修改'}), ta,
+      el('div', {class:'acts'}, el('button', {class:'btn', type:'button', onclick:close, text:'取消'}), el('button', {class:'btn pri', type:'button', onclick:ok, text:'改好了'})));
   });
 }
 
@@ -729,11 +708,73 @@ function pairList(b, prefix, cat, fields, addTxt, newTitle, emptyHint, okLabel) 
   })}));
   return wrap;
 }
-const NOTE_CATS = ['運送包裝', '打開前注意', '展開步驟', '互動', '零件', '收闔步驟', '常見問題', '維修', '其他'];
 const QA_FIELDS = [['q', '常見問題（學生或老師會遇到什麼狀況）', 'text', '例：抽屜拉不出來'], ['a', '怎麼排解', 'area', '例：先把抽屜往上抬一點再拉，通常是卡到下緣']];
 const EXTRA_FIELDS = [['label', '欄位名稱', 'text', '例：電源需求'], ['val', '內容', 'area', '例：需要一個插座，放在箱子右後方']];
 
-// ===== 畫面 =====
+// ===== 簡單版：選箱子 → 打字或拍照 → 送出 =====
+function pickView() {
+  const btn = b => { const n = keysOf(b.id, 'note.').length; return el('a', {class:'pick', href:'#b=' + b.id}, b.code, n ? el('small', {text:`${n} 則`}) : null); };
+  const grid = sz => el('div', {class:'pk'}, [1, 2, 3, 4].map(t => el('div', {class:'col'}, BOXES.filter(b => b.size === sz && b.t === t).map(btn))));
+  const all = BOXES.some(b => keysOf(b.id, 'note.').length), nAll = keysOf('ALL', 'note.').length;
+  return el('div', {class:'narrow'},
+    el('h1', {text:'要記哪一箱？'}),
+    el('div', {class:'pk'}, [1, 2, 3, 4].map(t => el('div', {class:'hd'}, el('img', {src:`../home/b${t}.webp`, alt:''}), THEME[t].slice(0, 2)))),
+    el('div', {class:'szh', text:'大箱'}), grid('L'),
+    el('div', {class:'szh', text:'小箱'}), grid('S'),
+    el('a', {class:'pick wide', href:'#b=ALL'}, '每一箱都一樣的事', nAll ? el('small', {text:`${nAll} 則`}) : null),
+    el('p', {class:'qnet', id:'net'}),
+    all ? el('p', {class:'qnet'}, el('a', {href:'#notes', class:'link', text:'看全部記過的'})) : null);
+}
+let sentNow = false;  // 這次打開有送過東西才顯示「已送出」
+const COMP = {};  // 每一箱還沒送出的照片、影片（文字存在手機的 draft_）
+function quickView(b) {
+  const c = COMP[b.id] || (COMP[b.id] = {files:[], bigs:[], busy:0}), dk = 'draft_' + b.id;
+  const ta = el('textarea', {class:'qtxt', id:'q-txt', 'aria-label':'要記的內容', placeholder:'想到什麼就寫什麼，例如：\n' + (b.size === 'A' ? '打開前要先放平\n鎖扣要兩邊一起開\n收的時候抽屜先推到底' : '寬 60、深 40、高 50\n抽屜要先往上抬再拉\n右邊的磁鐵容易掉')});
+  ta.value = LS.get(dk, '');
+  ta.addEventListener('input', () => LS.set(dk, ta.value));
+  const prev = el('div', {class:'photos'}), send = el('button', {class:'btn y big send', type:'button', text:'送出'});
+  const draw = () => {
+    const x = (list, i) => el('button', {class:'x', type:'button', 'aria-label':'不要這個', text:'×', onclick:() => { list.splice(i, 1); draw(); }});
+    prev.replaceChildren(...c.files.map((d, i) => el('div', {class:'pic'}, el('img', {src:'data:image/jpeg;base64,' + d, alt:'要送出的照片'}), x(c.files, i))),
+      ...c.bigs.map((f, i) => el('div', {class:'pic'}, el('div', {class:'tile', text:(mediaKind(f) === 'v' ? '▶ ' : '📄 ') + f.name}), x(c.bigs, i))));
+    send.disabled = c.busy > 0; send.textContent = c.busy ? '照片準備中…' : '送出';
+  };
+  const inp = mediaInput(async fs => {
+    c.busy++; draw();
+    for (const f of fs) {
+      if (mediaKind(f) !== 'p') c.bigs.push(f);
+      else try { c.files.push(await shrink(f)); } catch (e) { toast('這張照片讀不出來，換一張試試'); }
+      draw();
+    }
+    c.busy--; draw();
+  });
+  send.addEventListener('click', () => {
+    const t = ta.value.trim();
+    if (!t && !c.files.length && !c.bigs.length) { toast('先寫幾個字或加一張照片'); return; }
+    const id = uid('n'); sentNow = true;
+    record(b.id, 'note.' + id, t || (c.files.length ? '（照片）' : '（影片）'), '隨手記', '隨手記');
+    c.files.forEach((d, i) => record(b.id, `photo.note-${id}.${uid('p')}`, '隨手記', '照片', '隨手記｜照片', {data:d, mime:'image/jpeg', name:`${b.code}_隨手記_${Date.now()}_${i + 1}.jpg`}));
+    c.bigs.forEach(f => { const k = mediaKind(f); addBig(f, b.id, `photo.note-${id}.${uid(k)}`, '照片', '隨手記' + (k === 'v' ? '｜影片' : '｜檔案'), '隨手記'); });
+    c.files = []; c.bigs = []; ta.value = ''; LS.set(dk, ''); ta.blur(); draw(); drawList(b);
+    toast('記好了');
+  });
+  draw();
+  return el('div', {class:'narrow'},
+    el('a', {class:'back', href:'#', text:'← 換一箱'}),
+    el('div', {class:'head'}, b.t ? el('img', {src:`../home/b${b.t}.webp`, alt:''}) : null,
+      el('div', {}, el('h1', {}, b.id === 'ALL' ? '每一箱都一樣的事' : el('span', {class:'chip-code', text:b.code})), b.id === 'ALL' ? null : el('div', {class:'sub', text:b.name}))),
+    ta, el('p', {class:'hint', text:'不想打字，可以按鍵盤上的麥克風用講的。'}),
+    prev, el('label', {class:'btn big addph'}, '📷 加照片、影片', inp),
+    send, el('p', {class:'qnet', id:'net'}),
+    el('div', {id:'qlist'}));
+}
+function drawList(b) {
+  const box = document.getElementById('qlist'); if (!box) return;
+  const ks = keysOf(b.id, 'note.').reverse();
+  box.replaceChildren(...(ks.length ? [el('div', {class:'szh', text:'這裡記過的'}), el('div', {class:'notice'}, ks.map(k => noteItem(b, k, false)))] : []));
+}
+
+// ===== 完整版畫面（#full、#d=箱子；給 ewen 逐項填或核對） =====
 function topBar() {
   const n = pend();
   return el('div', {},
@@ -747,7 +788,7 @@ function card(b) {
   const s = stats(b);
   const img = b.t ? el('img', {src:`../home/b${b.t}.webp`, alt:'', loading:'lazy'}) : el('span', {class:'ph', text:'共通'});
   const prog = s.n || s.ph || s.nt ? [s.n ? `已填 ${s.n} 項` : '', s.ph ? `照片 ${s.ph}` : '', s.nt ? `隨手記 ${s.nt}` : ''].filter(Boolean).join('・') : '還沒填';
-  return el('a', {class:'card', href:'#b=' + b.id},
+  return el('a', {class:'card', href:'#d=' + b.id},
     img, el('span', {class:'tx'}, el('span', {class:'code', text:b.code}), el('span', {class:'sub', text:b.t ? THEME[b.t] + (b.v === 'H' ? '・全息版' : b.v === 'R' ? '・手轉版' : '') : b.name}),
       el('span', {class:'prog' + (s.n || s.ph || s.nt ? '' : ' zero'), text:prog})));
 }
@@ -802,7 +843,7 @@ function partCard(b, p) {
 }
 function boxView(b) {
   const real = b.size === 'L' || b.size === 'S';
-  const kids = [el('a', {class:'back', href:'#', text:'← 全部箱子'}),
+  const kids = [el('a', {class:'back', href:'#full', text:'← 全部箱子'}),
     el('div', {class:'head'}, b.t ? el('img', {src:`../home/b${b.t}.webp`, alt:THEME[b.t] + '的照片'}) : null,
       el('div', {}, el('h1', {}, el('span', {class:'chip-code', text:b.code})), el('div', {class:'sub', text:b.name}))),
     topBar()];
@@ -880,24 +921,23 @@ function noteItem(b, k, showBox) {
   const c = val(b.id, 'notec.' + id);
   return el('div', {class:'note'},
     el('div', {class:'meta'}, showBox ? el('a', {href:'#b=' + b.id, class:'chip-code', text:b.code}) : null,
-      `${c ? '【' + c + '】' : ''}${fmtT(FIRST.get(b.id + '|' + k))}・${h[0].who}${h.length > 1 ? '・改過' : ''}${r.pending ? (ENDPOINT ? '・等待送出' : '・存在手機') : ''}`),
-    el('div', {class:'txt', text:r.val}), phs,
+      `${c ? '【' + c + '】' : ''}${fmtT(FIRST.get(b.id + '|' + k))}${h[0].who && h[0].who !== '未署名' ? '・' + h[0].who : ''}${h.length > 1 ? '・改過' : ''}${r.pending ? (ENDPOINT ? '・等待送出' : '・存在手機') : ''}`),
+    /^（(照片|影片)）$/.test(r.val) ? null : el('div', {class:'txt', text:r.val}), phs,
     el('div', {class:'ops'}, el('button', {class:'link', type:'button', text:'修改', onclick:() => quickNote(b.id, id)}),
-      el('button', {class:'link', type:'button', text:'刪除', onclick:() => confirmBox('要刪除這則隨手記嗎？', '刪除', () => { record(b.id, k, '', '隨手記', '隨手記'); render(); })})));
+      el('button', {class:'link', type:'button', text:'刪除', onclick:() => confirmBox('要刪除這一則嗎？', '刪除', () => { record(b.id, k, '', '隨手記', '隨手記'); render(); })})));
 }
 function notesView() {
   const all = [];
   BOXES.forEach(b => keysOf(b.id, 'note.').forEach(k => all.push([FIRST.get(b.id + '|' + k) || 0, b, k])));
   all.sort((x, y) => y[0] - x[0]);
-  return el('div', {}, el('a', {class:'back', href:'#', text:'← 全部箱子'}), el('h1', {text:'全部隨手記'}), topBar(),
-    el('p', {class:'hint', text:'所有箱子的隨手記，新的在上面。'}),
-    el('div', {class:'notice'}, all.length ? all.map(([t, b, k]) => noteItem(b, k, true)) : el('p', {class:'hint', text:'還沒有隨手記。'})));
+  return el('div', {}, el('a', {class:'back', href:'#', text:'← 回去選箱子'}), el('h1', {text:'全部記過的'}), el('p', {class:'qnet', id:'net'}),
+    el('div', {class:'notice'}, all.length ? all.map(([t, b, k]) => noteItem(b, k, true)) : el('p', {class:'hint', text:'還沒有記錄。'})));
 }
 function tableView() {
   const cols = [['mark', '木工記號'], ['w', '寬'], ['d', '深'], ['h', '高'], ['hOpen', '打開後最高'], ['kg', '重量 kg']];
   const tb = el('tbody');
   BOXES.filter(b => b.size === 'L' || b.size === 'S').forEach(b => {
-    const tr = el('tr', {}, el('td', {}, el('a', {href:'#b=' + b.id, text:b.code})));
+    const tr = el('tr', {}, el('td', {}, el('a', {href:'#d=' + b.id, text:b.code})));
     cols.forEach(([k, l]) => {
       const key = 'base.' + k;
       const inp = el('input', {type:'text', value:val(b.id, key), inputmode:k === 'mark' ? null : 'decimal', 'aria-label':`${b.code} ${l}`});
@@ -908,25 +948,28 @@ function tableView() {
     });
     tb.append(tr);
   });
-  return el('div', {}, el('a', {class:'back', href:'#', text:'← 全部箱子'}), el('h1', {text:'尺寸總表'}), topBar(),
+  return el('div', {}, el('a', {class:'back', href:'#full', text:'← 全部箱子'}), el('h1', {text:'尺寸總表'}), topBar(),
     el('p', {class:'hint', text:'單位都是公分。闔起來、裝箱狀態的最外圍尺寸，含把手、輪子。打完一格換下一格就會自動存。'}),
     el('div', {class:'tbl'}, el('table', {}, el('thead', {}, el('tr', {}, el('th', {text:'箱號'}), cols.map(c => el('th', {text:c[0] === 'mark' || c[0] === 'kg' ? c[1] : c[1] + ' cm'})))), tb)));
 }
-function route() { const h = location.hash.slice(1); if (h === 'table') return {v:'table'}; if (h === 'notes') return {v:'notes'}; const m = /^b=(\w+)/.exec(h); return m && BOX[m[1]] ? {v:'box', b:BOX[m[1]]} : {v:'home'}; }
+function route() { const h = location.hash.slice(1); if (h === 'table') return {v:'table'}; if (h === 'notes') return {v:'notes'}; if (h === 'full') return {v:'full'}; const m = /^([bd])=(\w+)/.exec(h); return m && BOX[m[2]] ? {v:m[1] === 'd' ? 'box' : 'quick', b:BOX[m[2]]} : {v:'pick'}; }
 function render() {
   const app = document.getElementById('app');
   const y = window.scrollY, r = route();
-  const view = r.v === 'box' ? boxView(r.b) : r.v === 'table' ? tableView() : r.v === 'notes' ? notesView() : homeView();
+  const view = r.v === 'box' ? boxView(r.b) : r.v === 'table' ? tableView() : r.v === 'notes' ? notesView() : r.v === 'full' ? homeView() : r.v === 'quick' ? quickView(r.b) : pickView();
   app.replaceChildren(view);
+  if (r.v === 'quick') drawList(r.b);
   document.querySelectorAll('.fab').forEach(x => x.remove());
-  document.body.append(el('button', {class:'btn y fab', type:'button', text:'＋ 想到就記', onclick:() => quickNote(r.v === 'box' ? r.b.id : null)}));
+  if (r.v === 'box' || r.v === 'full' || r.v === 'table') document.body.append(el('button', {class:'btn y fab', type:'button', text:'＋ 想到就記', onclick:() => quickNote(r.v === 'box' ? r.b.id : null)}));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
-  document.title = (r.v === 'box' ? r.b.code + '｜' : '') + '檔案箱規格紀錄';
+  document.title = (r.b ? r.b.code + '｜' : '') + '檔案箱記錄';
   status(); needRender = false;
-  if (r.v === 'home' && !LS.get('seenHow', false)) LS.set('seenHow', true);
+  if (r.v === 'full' && !LS.get('seenHow', false)) LS.set('seenHow', true);
 }
 function softRender() {
+  const r = route();
+  if (r.v === 'quick') { drawList(r.b); status(); return; }  // 不重畫輸入區，打到一半的字和照片都留著
   const a = document.activeElement;
   if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && document.getElementById('app').contains(a)) { needRender = true; return; }
   if (document.querySelector('.modal')) { needRender = true; return; }
@@ -939,7 +982,6 @@ window.addEventListener('online', () => { net = 'load'; flush(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) load(); });
 index(); render();
 if (ENDPOINT) { if (!KEY) askKey(false); else load(); }
-if (!WHO) askWho();
 </script>
 </body>
 </html>
