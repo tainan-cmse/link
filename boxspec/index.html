@@ -540,11 +540,10 @@ function confirmBox(msg, ok, fn) {
 function askWho(then) {
   modal((box, close) => {
     const inp = el('input', {type:'text', value:WHO, placeholder:'例：木工林師傅', id:'who-inp'});
-    const chips = el('div', {class:'chips'}, ['木工師傅', 'ewen'].map(n => el('button', {type:'button', text:n, onclick:() => { inp.value = n; }})));
     const ok = () => { WHO = inp.value.trim() || '未署名'; LS.set('who', WHO); close(); render(); if (then) then(); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
     put(box, el('h3', {text:'請問是誰在填？'}), el('p', {class:'hint', text:'只用來在紀錄上標示是誰寫的，之後可以再改。'}),
-      el('div', {class:'f'}, el('label', {for:'who-inp', text:'填寫人'}), inp), chips,
+      el('div', {class:'f'}, el('label', {for:'who-inp', text:'填寫人'}), inp),
       el('div', {class:'acts'}, el('button', {class:'btn pri', type:'button', onclick:ok, text:'好了'})));
   });
 }
