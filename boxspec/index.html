@@ -561,7 +561,7 @@ function quickView(b) {
             : b.size === 'G' ? el('div', {}, el('h1', {text:b.name.replace('的', '') + '注意事項'}), el('div', {class:'sub', text:`只有${b.z}要注意的，寫在這裡。`}))
             : el('div', {}, el('h1', {}, el('span', {class:'chip-code', text:b.code})), el('div', {class:'sub', text:b.name})))],
     composer(b), el('p', {class:'qnet', id:'net'}),
-    b.t ? [el('div', {class:'szh', text:'分項注意事項'}), el('p', {class:'hint sh', text:'點開想寫的那一條，不用每條都填。'}), SECS.map((x, i) => secView(b, x, i)), secView(b)] : null,
+    b.t ? [el('div', {class:'szh', text:'分項注意事項'}), el('p', {class:'hint sh', text:'不用一次填完，盡可能填完整。'}), SECS.map((x, i) => secView(b, x, i)), secView(b)] : null,
     el('div', {id:'qbranch'}), el('div', {id:'qlist'}),
     common ? el('p', {class:'foot'}, el('a', {href:'../boxspec-full/', text:'詳細填寫版'})) : null);
 }
