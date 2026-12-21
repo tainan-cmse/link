@@ -403,10 +403,11 @@ function askKey(bad) {
       el('div', {class:'acts'}, el('button', {class:'btn pri', type:'button', onclick:ok, text:'確定'})));
   });
 }
-function boxSelect(cur) {
-  const s = el('select', {id:'qn-box'}), opt = (b, text) => el('option', {value:b.id, selected:b.id === cur ? true : null, text});
-  s.append(opt(BOX.ALL, '共同（箱一到箱四都一樣）'));
-  [1, 2, 3, 4].forEach(t => s.append(el('optgroup', {label:THEME[t]}, opt(BOX['T' + t], `${THEME[t].slice(0, 2)}　大小箱都一樣`), unitsOf(t).map(b => opt(b, b.code)))));
+function boxSelect(cur) {  // 只有共同與箱一到箱四；從某一個箱子的頁面打開時，多一項那個箱子
+  const s = el('select', {id:'qn-box'}), opt = (id, text) => s.append(el('option', {value:id, selected:id === cur ? true : null, text}));
+  if (BOX[cur].t && BOX[cur].size !== 'T') opt(cur, `只有 ${BOX[cur].code}`);
+  opt('ALL', '共同');
+  [1, 2, 3, 4].forEach(t => opt('T' + t, THEME[t].slice(0, 2)));
   return s;
 }
 function quickNote(boxId, nid) {
