@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:,">
-<title>檔案箱使用注意事項</title>
+<title>檔案箱使用注意事項編輯台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +76,7 @@ h2{font-size:19px;font-weight:500;margin:28px 0 10px}
 footer{margin-top:36px;font-size:13px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:50;font-size:15px;width:max-content;max-width:90vw}
 .narrow{max-width:520px;margin:0 auto}
-.narrow h1{text-wrap:balance}
+.narrow h1{text-wrap:balance}.nb{display:inline-block}
 .top3{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
 .top3 .btn{font-size:15px;padding:0 14px}
 @media (max-width:430px){.top3{gap:6px}.top3 .btn{font-size:14px;padding:0 8px;gap:3px}}
@@ -398,12 +398,24 @@ function confirmBox(msg, ok, fn) {
     el('div', {class:'acts'}, el('button', {class:'btn', type:'button', onclick:close, text:'取消'}),
       el('button', {class:'btn pri', type:'button', onclick:() => { close(); fn(); }, text:ok}))));
 }
+// 沒有通行碼（或打錯）就先問；輸入對了才接著做 fn，寫好的內容留在原位
+let afterKey = null;
+function needKey(fn) {
+  if (!ENDPOINT || (KEY && net !== 'code')) return false;
+  afterKey = fn; askKey(!!KEY);
+  return true;
+}
 function askKey(bad) {
   if (document.getElementById('key-inp')) return;
   modal((box, close) => {
     const inp = el('input', {type:'text', id:'key-inp', value:'', autocomplete:'off'});
-    const ok = () => { KEY = inp.value.trim(); LS.set('key', KEY); net = 'load'; close(); load(); };
-    put(box, el('h3', {text:bad ? '通行碼不對，請再輸入一次' : '請輸入通行碼'}),
+    const ok = async () => {
+      if (!inp.value.trim()) { inp.focus(); return; }
+      KEY = inp.value.trim(); LS.set('key', KEY); net = 'load'; close(); await load();
+      if (net !== 'code' && afterKey) { const fn = afterKey; afterKey = null; fn(); }
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+    put(box, el('h3', {text:bad ? '通行碼不對，請再輸入一次' : '輸入通行碼才能送出'}),
       el('p', {class:'hint', text:'通行碼在 ewen 給你的網址裡。輸入一次之後，這支手機會記住。'}),
       el('div', {class:'f'}, el('label', {for:'key-inp', text:'通行碼'}), inp),
       el('div', {class:'acts'}, el('button', {class:'btn pri', type:'button', onclick:ok, text:'確定'})));
@@ -439,17 +451,20 @@ function quickNote(boxId, nid) {
       }
       ok.disabled = false;
     });
-    ok.addEventListener('click', () => {
+    const save = () => {
       const t = ta.value.trim();
       if (nid) {
         if (!t) { toast('還沒寫內容'); return; }
+        if (needKey(save)) return;
         if (t !== val(boxId, 'note.' + nid)) record(boxId, 'note.' + nid, t, noteCat(boxId, nid), noteCat(boxId, nid));
       } else {
         if (!t && !files.length && !bigs.length) { toast('先寫幾個字或加一張照片'); return; }
+        if (needKey(save)) return;
         sendNote(pk.box(), withExtra(pk.extra(), t), files, bigs); toast('記好了');
       }
       close(); render();
-    });
+    };
+    ok.addEventListener('click', save);
     put(box, el('h3', {text:nid ? '修改' : '想到就記一筆'}),
       pk ? pk.view : null, ta,
       nid ? null : [prev, el('label', {class:'btn big addph'}, '📷 加照片、影片', inp)],
@@ -538,21 +553,23 @@ function composer(b, sec) {
     }
     c.busy--; draw();
   });
-  send.addEventListener('click', () => {
+  const submit = () => {
     const xi = ex && ex.querySelector('input'), t = ta.value.trim();
     if (!t && !c.files.length && !c.bigs.length) { toast('先寫幾個字或加一張照片'); return; }
+    if (needKey(submit)) return;
     sendNote(b, withExtra(xi ? xi.value.trim() : '', t), c.files, c.bigs, sec);
     if (!sec && b.t) openSec.add(b.id + '|note');
     c.files = []; c.bigs = []; ta.value = ''; if (xi) xi.value = ''; LS.set(dk, ''); ta.blur(); draw(); drawList(b);
     toast('記好了');
-  });
+  };
+  send.addEventListener('click', submit);
   draw();
   return [ex, ta, sec ? null : el('p', {class:'hint', text:'不想打字，可以按鍵盤上的麥克風用講的。'}), prev, el('label', {class:'btn big addph'}, '📷 加照片、影片', inp), send];
 }
 function quickView(b) {
   const common = b.id === 'ALL';
   return el('div', {class:'narrow'},
-    common ? [el('h1', {text:'檔案箱使用注意事項'}),
+    common ? [el('h1', {}, el('span', {class:'nb', text:'檔案箱使用'}), el('span', {class:'nb', text:'注意事項編輯台'})),
       el('div', {class:'top3'}, el('button', {class:'btn y', type:'button', text:'＋ 想到就記一筆', onclick:() => quickNote('ALL')}), el('a', {class:'btn', href:'#table', text:'📏 尺寸總表'}), el('a', {class:'btn', href:'#notes', text:'🗒 全部隨手記'})),
       el('div', {class:'szh', text:'共同注意事項'}), el('p', {class:'hint sh', text:'箱一到箱四都要注意的，寫在這裡。'})]
       : [el('a', {class:'back', href:b.t && b.size !== 'T' ? '#b=T' + b.t : '#', text:b.t && b.size !== 'T' ? '← ' + THEME[b.t].slice(0, 2) : '← 共同注意事項'}),
@@ -597,7 +614,7 @@ function notesView() {
   const all = [];
   BOXES.forEach(b => keysOf(b.id, 'note.').forEach(k => all.push([FIRST.get(b.id + '|' + k) || 0, b, k])));
   all.sort((x, y) => y[0] - x[0]);
-  return el('div', {}, el('a', {class:'back', href:'#', text:'← 檔案箱使用注意事項'}), el('h1', {text:'全部隨手記'}), el('p', {class:'qnet', id:'net'}),
+  return el('div', {}, el('a', {class:'back', href:'#', text:'← 檔案箱使用注意事項編輯台'}), el('h1', {text:'全部隨手記'}), el('p', {class:'qnet', id:'net'}),
     el('div', {class:'notice'}, all.length ? all.map(([t, b, k]) => noteItem(b, k, true)) : el('p', {class:'hint', text:'還沒有記錄。'})));
 }
 function tableView() {
@@ -615,7 +632,7 @@ function tableView() {
     });
     tb.append(tr);
   });
-  return el('div', {}, el('a', {class:'back', href:'#', text:'← 檔案箱使用注意事項'}), el('h1', {text:'尺寸總表'}), el('p', {class:'qnet', id:'net'}),
+  return el('div', {}, el('a', {class:'back', href:'#', text:'← 檔案箱使用注意事項編輯台'}), el('h1', {text:'尺寸總表'}), el('p', {class:'qnet', id:'net'}),
     el('p', {class:'hint', text:'單位都是公分。闔起來、裝箱狀態的最外圍尺寸，含把手、輪子。打完一格換下一格就會自動存。'}),
     el('div', {class:'tbl'}, el('table', {}, el('thead', {}, el('tr', {}, el('th', {text:'箱號'}), cols.map(c => el('th', {text:c[0] === 'mark' || c[0] === 'kg' ? c[1] : c[1] + ' cm'})))), tb)));
 }
@@ -628,7 +645,7 @@ function render() {
   if (r.v === 'quick') drawList(r.b);
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
-  document.title = (r.b ? r.b.code + '｜' : '') + '檔案箱使用注意事項';
+  document.title = (r.b && r.b.id !== 'ALL' ? r.b.code + '｜' : '') + '檔案箱使用注意事項編輯台';
   status(); needRender = false;
 }
 function softRender() {
