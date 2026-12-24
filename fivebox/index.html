@@ -216,7 +216,7 @@ const SEED={"b1-1": {"on": true}, "b1-10": {"on": true}, "b1-2": {"on": true}, "
 try{X=JSON.parse(localStorage.getItem('fivex')||'[]')||[]}catch(e){X=[]}
 render();
 (async()=>{
- const c=window.claude;const d=c&&c.use?await c.use('db'):null;
+ const c=window.appKit;const d=c&&c.use?await c.use('db'):null;
  if(!d){st('網頁版：已預先帶入 12/07 的勾選狀態；你的勾選只存在這台裝置');return}
  c.use('assets').then(a=>{assets=a}).catch(()=>{});
  db=d;db.doc('checks/extra').onSnapshot(sn=>{const v=sn&&sn.exists?sn.data():null;if(v&&Array.isArray(v.rows)){X=v.rows.filter(r=>r&&typeof r.id==='string'&&/^b[1-4]$/.test(r.box));render()}},()=>{});

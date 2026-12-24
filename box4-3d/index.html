@@ -1,5 +1,4 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>箱四 3D 校稿</title><style>html,body{margin:0;padding:0}</style></head><body><title>箱四 3D 校稿</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -350,7 +349,7 @@ requestAnimationFrame(tick);
 
 /* 共用校對資料 */
 (async()=>{
- const c=window.claude;const d=c&&c.use?await c.use('db').catch(()=>null):null;
+ const c=window.appKit;const d=c&&c.use?await c.use('db').catch(()=>null):null;
  if(!d){$('#sv').textContent='';$('#sum').title='離線模式：意見只存在這台裝置';return}
  db=d;ITEMS.forEach(i=>{db.doc(DBP+i.id).onSnapshot(sn=>{const v=sn&&sn.exists?sn.data():null;if(v&&typeof v==='object'){const loc=R[i.id];if(!loc||!loc.at||(v.at||0)>=loc.at){R[i.id]={st:v.st==='ok'||v.st==='fix'?v.st:'',memo:String(v.memo||''),who:String(v.who||''),at:+v.at||0};renderList();if(cur===i.id&&document.activeElement!==$('#memo'))showDet()}}},()=>{})});
 })();
