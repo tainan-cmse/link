@@ -101,6 +101,8 @@ details.sec[open]>summary::after{content:"－"}
 .hint.sh{margin:-6px 0 10px;font-size:14px}
 .foot{text-align:center;font-size:13px;margin:36px 0 0}
 .foot a{color:var(--mut)}
+.by{text-align:center;font-size:13px;color:var(--mut);margin:36px 0 0}
+.by.near{margin-top:10px}
 .pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pick{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:4px 2px;background:var(--pane);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;text-align:center;font-size:16px;line-height:1.3;white-space:nowrap}
 .narrow .note .ops .link{padding:8px 6px 8px 0}
@@ -641,7 +643,7 @@ function render() {
   const app = document.getElementById('app');
   const y = window.scrollY, r = route();
   const view = r.v === 'table' ? tableView() : r.v === 'notes' ? notesView() : quickView(r.b);
-  app.replaceChildren(view);
+  app.replaceChildren(view, el('footer', {class:'by' + (view.querySelector('.foot') ? ' near' : ''), text:'form by ewen chen'}));
   if (r.v === 'quick') drawList(r.b);
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
